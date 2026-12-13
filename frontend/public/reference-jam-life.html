@@ -6034,7 +6034,7 @@ function go(tab,sub){
  $$('.tab').forEach(b=>{const on=b.dataset.tab===tab;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});
  $$('.screen').forEach(s=>s.hidden=s.dataset.screen!==tab);root.dataset.tab=tab;$('.hud-title').textContent=TITLES[tab];REAL.title=TITLES[tab]+' | جم‌پلی';
  RENDER[tab]();if(changed){$('#scr-'+tab).scrollTop=0;requestAnimationFrame(()=>$('.tab.on')?.scrollIntoView({block:'nearest',inline:'center'}));}getPlay().lastTab=tab;save();updateDots();renderPlayDock();
- if(JAM.route().name==='play'){const href='#/play'+(tab==='home'?'':'?tab='+tab);if(location.hash!==href)history[changed?'pushState':'replaceState'](null,'',href)}
+ if(JAM.route().name==='play'){const href='#/play'+(tab==='home'?'':'?tab='+tab);if(location.hash!==href)history[changed?'pushState':'replaceState'](null,'',location.protocol==='about:'?'about:srcdoc'+href:href)}
 }
 const RENDER={home:renderHome,city:renderCity,missions:renderMissions,mycity:renderMyCity,rewards:renderRewards,base:renderBase,battle:renderBattle,siege:renderSiege,club:renderClub,me:renderMe};
 function rerender(){if(!root?.isConnected)return;if(!activeCombat&&RENDER[TAB]){const m=$('#scr-'+TAB),y=m?m.scrollTop:0;RENDER[TAB]();if(m)m.scrollTop=y}}

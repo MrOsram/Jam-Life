@@ -1693,3 +1693,10 @@
 .jg[data-theme=dark] .chop-entry{background:var(--surface2);border-color:var(--line);color:var(--text)}
 .jg[data-theme=dark] .chop-entry small,
 .jg[data-theme=dark] .chop-entry span{color:var(--muted)}
+body:has(.local-play){overflow:hidden}
+body:has(.local-play) :is(.app-header,.app-mobile-search,.app-bottom-nav,.cart-dock,footer){display:none!important}
+.local-play{position:fixed;inset:0;z-index:100;background:var(--surface);display:flex;flex-direction:column;height:100dvh}
+.local-play>div{display:flex;justify-content:space-between;align-items:center;padding:env(safe-area-inset-top) 14px 0;font-size:14px}
+.local-play a{display:grid;place-items:center;color:var(--brand);min-height:44px;font-weight:700}
+.local-play iframe{width:100%;flex:1;min-height:0;border:0}
+.local-play p{text-align:center;padding:16px}
