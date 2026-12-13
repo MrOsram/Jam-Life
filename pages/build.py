@@ -26,7 +26,7 @@ for folder in ['app','components','lib']:
         s=re.sub(r'''(["'`(])/(fonts/|media/[^" ]+\.webp|jamplay/|games/chub-shekan.html|favicon.svg|icon-192.png|manifest.json)''',r'\1/Jam-Life/\2',s)
         if str(p)=='app/layout.tsx':
             s='import Gate from "@/lib/gate";\n'+s.replace('export const dynamic = "force-dynamic";','').replace('<ServiceWorkerRegistration />','<Gate>').replace('</NowProvider>','</NowProvider></Gate>')
-        if p.name=="api.ts": s=s.replace("  const { body, auth", "  if (window.jamOnline === false) throw new ApiError(503, \"این بخش به سرور نیاز دارد\");\n  const { body, auth")
+        if p.name=="api.ts": s=s.replace("  const { body, auth", "  if (window.jamOnline === false) throw new ApiError(\"این بخش به سرور نیاز دارد\", 503);\n  const { body, auth")
         if p.name=='demo.ts': s=s[:s.index('  const flag')]+'  return typeof window === "undefined" || !window.jamOnline;\n}\n'
         if p.name=='state.tsx': s=s.replace('const STORAGE_KEY = "jam.state.v1";', 'const STORAGE_KEY = () => isDemoMode() ? "jam.state.v1" : "jam.server.v1";').replace('Item(STORAGE_KEY','Item(STORAGE_KEY()').replace('addrs: isDemoMode() ?','addrs: true ?').replace('if (!raw) return initial;', 'if (!raw) return isDemoMode() ? initial : {...initial,addrs:[]};')
         if p.name=='public-menu.ts':
