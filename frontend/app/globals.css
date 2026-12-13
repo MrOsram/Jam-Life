@@ -2823,7 +2823,7 @@ body:has(.cart-dock.is-visible) .toasts{bottom:calc(var(--bottom-nav-h-safe) + v
 body[data-view="play"] main#app{padding-bottom:calc(var(--bottom-nav-h-safe) + var(--space-4))!important}
 body[data-view="play"] .app-header .app-header-search,
 body[data-view="play"] .app-header .app-addr-copy{display:none}
-body[data-view="play"] .app-header .app-addr{width:auto;flex:none;border:0}
+body[data-view="play"] .app-header-desktop .app-addr{width:auto;flex:none;border:0}
 
 /* Layer coordination: a sheet or the full-screen search owns the viewport. */
 body:has(.sheet-layer) .app-bottom-nav,
