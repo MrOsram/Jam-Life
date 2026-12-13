@@ -4,12 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { fa } from "@/lib/format";
 import { useActiveOrderCount } from "@/lib/active-orders";
-import { useShell } from "./shell";
 import Ic from "./icons";
 
 export default function BottomNav() {
   const pathname = usePathname() ?? "/";
-  const { openSearch, searchOpen } = useShell();
   const activeOrders = useActiveOrderCount();
 
   const isActive = (href: string, exact?: boolean) => {
@@ -26,16 +24,10 @@ export default function BottomNav() {
           <span>خانه</span>
         </Link>
 
-        <button
-          type="button"
-          className={searchOpen || isActive("/search") ? "on" : ""}
-          onClick={openSearch}
-          aria-label="جست‌وجو"
-          aria-expanded={searchOpen}
-        >
+        <Link href="/search" className={isActive("/search") ? "on" : ""} aria-current={isActive("/search") ? "page" : undefined}>
           <span className="app-nav-ic"><Ic n="search" /></span>
           <span>جست‌وجو</span>
-        </button>
+        </Link>
 
         <Link href="/orders" className={isActive("/orders") ? "on" : ""} aria-current={isActive("/orders") ? "page" : undefined}>
           <span className="app-nav-ic">

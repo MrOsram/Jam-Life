@@ -71,6 +71,19 @@ function SearchSkeleton() {
   );
 }
 
+const RECENT_KEY = "jam.recent-searches.v1";
+
+function readRecent(): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(RECENT_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string").slice(0, 6) : [];
+  } catch {
+    return [];
+  }
+}
+
 function SearchScreen() {
   const params = useSearchParams();
   const now = useStoreClock();
@@ -81,7 +94,22 @@ function SearchScreen() {
   const initialSort = (params.get("sort") as SortKey) || "best";
 
   const [term, setTerm] = useState(initialQ);
-  const [debounced, setDebounced] = useState(initialQ);
+  const [debounced, setDebounced] = useState(norm(initialQ));
+  const [recent,setRecent] = useState<string[]>([]);
+  const box = useRef<HTMLDivElement>(null);
+  function remember(value:string) {
+    const q=value.trim().slice(0,120);
+    if(!q)return;
+    const list=[q,...readRecent().filter(item=>norm(item)!==norm(q))].slice(0,6);
+    setRecent(list);
+    try {localStorage.setItem(RECENT_KEY,JSON.stringify(list))} catch {}
+  }
+  useEffect(()=>{
+    if(initialQ) remember(initialQ); else setRecent(readRecent());
+    const outside=(e:PointerEvent)=>{if(!box.current?.contains(e.target as Node))setSuggestOpen(false)};
+    document.addEventListener('pointerdown',outside);
+    return ()=>document.removeEventListener('pointerdown',outside);
+  },[initialQ]);
   const [filters, setFilters] = useState<Filters>({
     open: initialF.includes("open"),
     discount: initialF.includes("discount"),
@@ -121,8 +149,10 @@ function SearchScreen() {
 
   const matches = (s: Store, q: string) => {
     if (!q) return true;
-    const hay = [s.name, s.tagline, s.desc, s.sections.join(" "), s.products.map((p) => p.name).join(" ")].join(" ");
-    return norm(hay).includes(q);
+    const category=CATS.find(c=>c.id===s.cat);
+    const hay = [category?.name,category?.sub,s.name, s.tagline, s.desc, s.sections.join(" "), s.products.map((p) => `${p.name} ${p.desc || ""}`).join(" ")].join(" ");
+    const text=norm(hay);
+    return q.split(" ").every(word=>text.includes(word));
   };
 
   const filtered = useMemo(() => {
@@ -134,7 +164,7 @@ function SearchScreen() {
       return matches(s, debounced);
     });
     const sorters: Record<SortKey, (a: Store, b: Store) => number> = {
-      best: (a, b) => Number(openState(b, now).open) - Number(openState(a, now).open) || b.rating - a.rating || a.km - b.km,
+      best: (a, b) => Number(norm(b.name).startsWith(debounced))-Number(norm(a.name).startsWith(debounced)) || Number(openState(b, now).open) - Number(openState(a, now).open) || b.rating - a.rating || a.km - b.km,
       rate: (a, b) => b.rating - a.rating,
       near: (a, b) => a.km - b.km,
       fee: (a, b) => deliveryFee(a) - deliveryFee(b),
@@ -165,6 +195,7 @@ function SearchScreen() {
   const filterCount = activeFilterCount(filters);
   const clear = () => {
     setFilters(EMPTY_FILTERS);
+    setSort("best");
     setTerm("");
     setDebounced("");
   };
@@ -181,19 +212,27 @@ function SearchScreen() {
   return (
     <div className="container mk-search">
       <div className="m-search-head">
-        <span className="m-overline">جست‌وجو در کاتالوگ جم</span>
+        <span className="m-overline">بازار جم</span>
         <h1>{title}</h1>
-        <p>نام فروشگاه، دسته یا محصول را بنویسید؛ نتایج هم‌زمان به‌روز می‌شوند.</p>
+        <p>از کباب و قهوه تا خرید روزانه، چی لازم داری؟</p>
       </div>
 
-      <div className={`m-search-wrap${showSuggest ? " is-open" : ""}`}>
+      <div ref={box} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget)) setSuggestOpen(false)}} className={`m-search-wrap${showSuggest ? " is-open" : ""}`}>
         <div className="m-search-box">
           <Ic n="search" />
           <input
             type="search"
             value={term}
             onChange={(e) => { setTerm(e.target.value); setSuggestOpen(true); }}
-            onKeyDown={(e) => { if (e.key === "Escape") setSuggestOpen(false); }}
+            enterKeyHint="search"
+            onFocus={()=>setSuggestOpen(true)}
+            onKeyDown={(e) => {
+              if(e.nativeEvent.isComposing)return;
+              if(e.key==='Enter'||e.key==='Escape'){
+                if(e.key==='Enter'){remember(term);setDebounced(norm(term))}
+                e.preventDefault(); setSuggestOpen(false); e.currentTarget.blur();
+              }
+            }}
             placeholder="جست‌وجو در فروشگاه‌ها و محصولات"
             aria-label="جست‌وجو"
             maxLength={120}
@@ -207,12 +246,12 @@ function SearchScreen() {
         </div>
 
         {showSuggest ? (
-          <div className="m-suggest" role="listbox" aria-label="پیشنهادها">
+          <div className="m-suggest" onClick={()=>remember(term)} role="region" aria-label="پیشنهادها">
             {suggestions.stores.length ? (
               <div className="m-suggest-group">
                 <h3>فروشگاه‌ها</h3>
                 {suggestions.stores.map((s) => (
-                  <Link key={s.id} href={storeHref(s)} className="m-suggest-row" role="option" aria-selected={false}>
+                  <Link key={s.id} href={storeHref(s)} className="m-suggest-row">
                     <span className="m-suggest-ic"><Ic n="store" c="sm" /></span>
                     <span className="grow"><Highlight text={s.name} query={term} /><small>{s.tagline}</small></span>
                     <Ic n="chevL" c="sm" />
@@ -224,7 +263,7 @@ function SearchScreen() {
               <div className="m-suggest-group">
                 <h3>محصولات</h3>
                 {suggestions.products.map(({ p, s }) => (
-                  <Link key={`${s.id}-${p.id}`} href={`${storeHref(s)}?p=${p.id}`} className="m-suggest-row" role="option" aria-selected={false}>
+                  <Link key={`${s.id}-${p.id}`} href={`${storeHref(s)}${storeHref(s).includes("?")?"&":"?"}p=${encodeURIComponent(p.id)}`} className="m-suggest-row">
                     <span className="m-suggest-ic"><Ic n="pkg" c="sm" /></span>
                     <span className="grow"><Highlight text={p.name} query={term} /><small>{s.name} · {p.sec}</small></span>
                     <Ic n="chevL" c="sm" />
@@ -237,7 +276,7 @@ function SearchScreen() {
                 <h3>دسته‌بندی‌ها</h3>
                 <div className="m-suggest-cats">
                   {suggestions.cats.map((c) => (
-                    <button key={c.id} type="button" className="chip" onClick={() => { setFilters((f) => ({ ...f, cat: c.id })); setSuggestOpen(false); }}>
+                    <button key={c.id} type="button" className="chip" onClick={() => { setFilters((f) => ({ ...f, cat: c.id })); setTerm(""); setDebounced(""); setSuggestOpen(false); }}>
                       <Highlight text={c.name} query={term} />
                     </button>
                   ))}
@@ -254,6 +293,19 @@ function SearchScreen() {
         ) : null}
       </div>
 
+      {!term.trim() && <section className="discover" aria-label="کشف فروشگاه‌ها">
+        {recent.length>0 && <div className="recent-row">
+          <strong>جست‌وجوهای اخیر</strong>
+          <button type="button" onClick={()=>{setRecent([]);try{localStorage.removeItem(RECENT_KEY)}catch{}}}>پاک کردن</button>
+          <div>{recent.map(q=><button className="chip" type="button" key={q} onClick={()=>{setTerm(q);setDebounced(norm(q));remember(q);setSuggestOpen(false)}}><Ic n="clock" c="sm"/>{q}</button>)}</div>
+        </div>}
+        <div className="discover-grid">
+          {[{id:'all',name:'همه',icon:'grid'},...CATS].map(c=><button key={c.id} type="button" aria-pressed={filters.cat===c.id} onClick={()=>setFilters(f=>({...f,cat:c.id}))}>
+            <span><Ic n={c.icon}/></span>{c.name}
+          </button>)}
+        </div>
+      </section>}
+      {filterCount>0 && <div className="search-reset"><span>{filters.cat!=="all" ? `${CATS.find(c=>c.id===filters.cat)?.name} · ` : ""}{fa(filterCount)} فیلتر فعال</span><button onClick={()=>setFilters(EMPTY_FILTERS)}>حذف فیلترها</button></div>}
       <div className="m-filterbar" aria-label="مرتب‌سازی و فیلترها">
         <label className="m-sort">
           <Ic n="sliders" c="sm" />
@@ -351,7 +403,7 @@ function SearchScreen() {
                 <span>نمایش {fa(filtered.length)} مورد</span>
                 <div>
                   <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setFilters(EMPTY_FILTERS); }}>پاک کردن</button>
-                  <button type="button" className="btn btn-primary" onClick={() => setSheet(false)}>دیدن نتایج</button>
+                  <button type="button" className="btn btn-primary" onClick={() => setSheet(false)}>نمایش {fa(filtered.length)} فروشگاه</button>
                 </div>
               </div>
             </div>
@@ -362,10 +414,15 @@ function SearchScreen() {
   );
 }
 
+function SearchRoute(){
+  const params=useSearchParams();
+  return <SearchScreen key={params.toString()}/>;
+}
+
 export function MarketplaceSearchPage() {
   return (
     <Suspense fallback={<SearchSkeleton />}>
-      <SearchScreen />
+      <SearchRoute />
     </Suspense>
   );
 }

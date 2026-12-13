@@ -23,7 +23,7 @@ for folder in ['app','components','lib']:
         if p.suffix not in ['.tsx','.ts','.css']: continue
         s=p.read_text()
         s=re.sub(r'`/(store|visit|order|m)/\$\{(.*?)\}(\?)?',lambda m:'`/'+m[1]+'/?id=${'+m[2]+'}'+('&' if m[3] else ''),s)
-        s=re.sub(r'''(["'`(])/(fonts/|media/[^" ]+\.webp|jamplay/|games/chub-shekan.html|favicon.svg|icon-192.png|manifest.json)''',r'\1/Jam-Life/\2',s)
+        s=re.sub(r'''(["'`(])/(fonts/|media/[^" ]+\.webp|jamplay/|games/chub-shekan.html|reference-jam-life.html|favicon.svg|icon-192.png|manifest.json)''',r'\1/Jam-Life/\2',s)
         if str(p)=='app/layout.tsx':
             s='import Gate from "@/lib/gate";\n'+s.replace('export const dynamic = "force-dynamic";','').replace('<ServiceWorkerRegistration />','<Gate>').replace('</NowProvider>','</NowProvider></Gate>')
         if p.name=="api.ts": s=s.replace("  const { body, auth", "  if (window.jamOnline === false) throw new ApiError(\"این بخش به سرور نیاز دارد\", 503);\n  const { body, auth")

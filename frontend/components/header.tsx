@@ -15,7 +15,7 @@ import Ic from "./icons";
 export default function Header() {
   const router = useRouter();
   const { cartCount, addrs, selectedAddr } = useJam();
-  const { openSearch, openAddress } = useShell();
+  const { openAddress } = useShell();
   const role = useServerRole();
   const isAdmin = role === "admin";
   const [q, setQ] = useState("");
@@ -28,6 +28,7 @@ export default function Header() {
   const submitSearch = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const value = q.trim();
+    e.currentTarget.querySelector("input")?.blur();
     router.push(`/search${value ? `?q=${encodeURIComponent(value)}` : ""}`);
   };
 
@@ -127,10 +128,10 @@ export default function Header() {
       </header>
 
       <div className="app-mobile-search">
-        <button type="button" className="app-search-launch" onClick={openSearch} aria-label="باز کردن جست‌وجو">
+        <Link href="/search" className="app-search-launch" aria-label="باز کردن جست‌وجو">
           <Ic n="search" c="s-ic" />
           <span>جست‌وجو در جم؛ غذا، فروشگاه یا محصول</span>
-        </button>
+        </Link>
       </div>
     </>
   );

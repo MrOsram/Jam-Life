@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import LocalPlay from "./LocalPlay";
+import { isDemoMode } from "@/lib/demo";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Ic from "@/components/icons";
@@ -126,6 +128,11 @@ function mergeProfile(base: Profile, patch: Partial<Profile>): Profile {
 }
 
 export default function PlayPage() {
+  const [guest, setGuest] = useState(false);
+  return isDemoMode() || guest ? <LocalPlay /> : <ServerPlay onGuest={() => setGuest(true)} />;
+}
+
+function ServerPlay({onGuest}: {onGuest: () => void}) {
   const { ready, user } = useAuth();
   /* JamPlay follows the marketplace theme. It used to be pinned to light, so the
      game stayed bright inside a dark app. */
@@ -811,6 +818,7 @@ export default function PlayPage() {
           <div className="card center">
             <h1 style={{ fontSize: "1.6rem" }}>جم‌پلی</h1>
             <p className="muted">برای دسته‌بندی کارت‌ها و نبردهای آنلاین وارد شو. چوب‌شکن بدون ورود هم در دسترس است.</p>
+            <button type="button" className="btn" onClick={onGuest}>بازی محلی بدون ورود</button>
             <Link href="/play/chub-shekan" className="btn blue" style={{ marginTop: 12, marginInlineEnd: 8 }}>بازی چوب‌شکن</Link>
             <Link href="/login" className="btn btn-primary" style={{ marginTop: 12 }}>
               ورود به جم لایف

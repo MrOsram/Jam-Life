@@ -39,5 +39,5 @@ export default function Gate({children}:{children:ReactNode}){
    window.addEventListener('online',probe);
    return ()=>{active=false;clearInterval(timer);window.removeEventListener('online',probe)};
  },[]);
- return <Suspense fallback={null}>{ready?children:null}</Suspense>;
+ return ready ? <Suspense fallback={null}>{children}</Suspense> : null;
 }
