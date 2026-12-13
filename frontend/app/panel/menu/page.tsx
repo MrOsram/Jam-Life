@@ -597,7 +597,7 @@ function PanelMenuInner() {
         </Link>
       </div>
 
-      <div className="two-col" style={{ marginTop: 0, gridTemplateColumns: "1fr 330px" }}>
+      <div className="two-col menu-editor">
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <div className="card pad">
             <b>قالب منو</b>
@@ -702,7 +702,7 @@ function PanelMenuInner() {
                   </div>
                 )}
               </div>
-              <div className="grow" style={{ display: "flex", flexDirection: "column", gap: 10, minWidth: 220 }}>
+              <div className="grow" style={{ display: "flex", flexDirection: "column", gap: 10, minWidth: "min(220px, 100%)" }}>
                 <div className="link-box">
                   <code>{url || "—"}</code>
                   <button className="btn btn-sm btn-soft" onClick={copy}>
