@@ -1,0 +1,371 @@
+"use client";
+
+/* Marketplace search. Local demo data and the public store API share one
+   filtering pipeline; the only network request is the production catalog, and
+   stale responses are ignored. */
+
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import {
+  CATS,
+  STORES,
+  deliveryFee,
+  discPct,
+  openState,
+  storeHref,
+  type Product,
+  type Store,
+} from "@/lib/data";
+import { fa, norm } from "@/lib/format";
+import { isDemoMode } from "@/lib/demo";
+import { apiFetch } from "@/lib/api";
+import { apiStoreToStore, type ApiPublicStore } from "@/lib/public-menu";
+import { useStoreClock } from "@/lib/use-store-open";
+import Ic from "@/components/icons";
+import { CompactStoreCard } from "./store-card";
+
+type SortKey = "best" | "rate" | "near" | "fee";
+type Filters = { open: boolean; discount: boolean; free: boolean; cat: string };
+
+const SORTS: { key: SortKey; label: string }[] = [
+  { key: "best", label: "پیشنهاد جم" },
+  { key: "rate", label: "بیشترین امتیاز" },
+  { key: "near", label: "نزدیک‌ترین" },
+  { key: "fee", label: "کمترین هزینه ارسال" },
+];
+
+const EMPTY_FILTERS: Filters = { open: false, discount: false, free: false, cat: "all" };
+
+function Highlight({ text, query }: { text: string; query: string }) {
+  const tokens = query.trim().split(/\s+/).filter((t) => t.length > 1).slice(0, 4);
+  if (!tokens.length) return <>{text}</>;
+  const escaped = tokens.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const parts = text.split(new RegExp(`(${escaped.join("|")})`, "gi"));
+  return (
+    <>
+      {parts.map((p, i) =>
+        tokens.some((t) => t.toLowerCase() === p.toLowerCase()) ? (
+          <mark key={i}>{p}</mark>
+        ) : (
+          <span key={i}>{p}</span>
+        ),
+      )}
+    </>
+  );
+}
+
+function activeFilterCount(f: Filters) {
+  return Number(f.open) + Number(f.discount) + Number(f.free) + Number(f.cat !== "all");
+}
+
+function SearchSkeleton() {
+  return (
+    <div className="container mk-search">
+      <div className="skeleton-block" style={{ height: 48, marginBottom: 16 }} />
+      <div className="skeleton-block" style={{ height: 52, marginBottom: 20 }} />
+      {Array.from({ length: 5 }).map((_, i) => (
+        <div className="skeleton-block" style={{ height: 96, marginBottom: 12 }} key={i} />
+      ))}
+    </div>
+  );
+}
+
+function SearchScreen() {
+  const params = useSearchParams();
+  const now = useStoreClock();
+  const demo = isDemoMode();
+  const initialQ = params.get("q") || "";
+  const initialF = (params.get("f") || "").split(",").filter(Boolean);
+  const initialCat = params.get("cat") || "all";
+  const initialSort = (params.get("sort") as SortKey) || "best";
+
+  const [term, setTerm] = useState(initialQ);
+  const [debounced, setDebounced] = useState(initialQ);
+  const [filters, setFilters] = useState<Filters>({
+    open: initialF.includes("open"),
+    discount: initialF.includes("discount"),
+    free: initialF.includes("free"),
+    cat: initialCat,
+  });
+  const [sort, setSort] = useState<SortKey>(SORTS.some((s) => s.key === initialSort) ? initialSort : "best");
+  const [sheet, setSheet] = useState(false);
+  const [suggestOpen, setSuggestOpen] = useState(!initialQ);
+  const [rows, setRows] = useState<ApiPublicStore[] | null>(demo ? [] : null);
+  const [error, setError] = useState("");
+  const requestId = useRef(0);
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebounced(norm(term)), 200);
+    return () => clearTimeout(t);
+  }, [term]);
+
+  useEffect(() => {
+    if (demo) return;
+    const id = ++requestId.current;
+    apiFetch<{ results: ApiPublicStore[] }>("/commerce/public/stores/", { auth: false })
+      .then((res) => {
+        if (id === requestId.current) setRows(res.results);
+      })
+      .catch((err) => {
+        if (id !== requestId.current) return;
+        setRows([]);
+        setError(err instanceof Error ? err.message : "دریافت کاتالوگ ناموفق بود.");
+      });
+  }, [demo]);
+
+  const stores: Store[] = useMemo(
+    () => (demo ? STORES : (rows || []).map(apiStoreToStore)),
+    [demo, rows],
+  );
+
+  const matches = (s: Store, q: string) => {
+    if (!q) return true;
+    const hay = [s.name, s.tagline, s.desc, s.sections.join(" "), s.products.map((p) => p.name).join(" ")].join(" ");
+    return norm(hay).includes(q);
+  };
+
+  const filtered = useMemo(() => {
+    const list = stores.filter((s) => {
+      if (filters.cat !== "all" && s.cat !== filters.cat) return false;
+      if (filters.open && !openState(s, now).open) return false;
+      if (filters.discount && !(s.discount > 0 || s.products.some((p) => discPct(p) > 0))) return false;
+      if (filters.free && !(s.delivery && deliveryFee(s) === 0)) return false;
+      return matches(s, debounced);
+    });
+    const sorters: Record<SortKey, (a: Store, b: Store) => number> = {
+      best: (a, b) => Number(openState(b, now).open) - Number(openState(a, now).open) || b.rating - a.rating || a.km - b.km,
+      rate: (a, b) => b.rating - a.rating,
+      near: (a, b) => a.km - b.km,
+      fee: (a, b) => deliveryFee(a) - deliveryFee(b),
+    };
+    return [...list].sort(sorters[sort]);
+  }, [stores, filters, debounced, sort, now]);
+
+  const suggestions = useMemo(() => {
+    if (!debounced) return { stores: [], products: [], cats: [] };
+    const catRows = CATS.filter((c) => norm(c.name).includes(debounced) || norm(c.sub).includes(debounced));
+    const productRows: { p: Product; s: Store }[] = [];
+    if (demo) {
+      for (const s of filtered) {
+        for (const p of s.products) {
+          if (norm(`${p.name} ${p.desc} ${p.sec}`).includes(debounced)) productRows.push({ p, s });
+          if (productRows.length >= 6) break;
+        }
+        if (productRows.length >= 6) break;
+      }
+    }
+    return {
+      stores: filtered.filter((s) => norm(`${s.name} ${s.tagline} ${s.sections.join(" ")}`).includes(debounced)).slice(0, 4),
+      products: productRows.slice(0, 5),
+      cats: catRows.slice(0, 4),
+    };
+  }, [debounced, filtered, demo]);
+
+  const filterCount = activeFilterCount(filters);
+  const clear = () => {
+    setFilters(EMPTY_FILTERS);
+    setTerm("");
+    setDebounced("");
+  };
+  const showSuggest = suggestOpen && debounced.length > 0;
+
+  const title = term.trim()
+    ? `نتایج «${term.trim()}»`
+    : filters.cat !== "all"
+      ? CATS.find((c) => c.id === filters.cat)?.name || "نتایج"
+      : filters.discount
+        ? "تخفیف‌های محلی"
+        : "همه کسب‌وکارها";
+
+  return (
+    <div className="container mk-search">
+      <div className="m-search-head">
+        <span className="m-overline">جست‌وجو در کاتالوگ جم</span>
+        <h1>{title}</h1>
+        <p>نام فروشگاه، دسته یا محصول را بنویسید؛ نتایج هم‌زمان به‌روز می‌شوند.</p>
+      </div>
+
+      <div className={`m-search-wrap${showSuggest ? " is-open" : ""}`}>
+        <div className="m-search-box">
+          <Ic n="search" />
+          <input
+            type="search"
+            value={term}
+            onChange={(e) => { setTerm(e.target.value); setSuggestOpen(true); }}
+            onKeyDown={(e) => { if (e.key === "Escape") setSuggestOpen(false); }}
+            placeholder="جست‌وجو در فروشگاه‌ها و محصولات"
+            aria-label="جست‌وجو"
+            maxLength={120}
+            autoComplete="off"
+          />
+                      {term ? (
+              <button type="button" className="m-search-clear" aria-label="پاک‌کردن جست‌وجو" onClick={() => { setTerm(""); setDebounced(""); setSuggestOpen(false); }}>
+              <Ic n="x" c="sm" />
+            </button>
+          ) : null}
+        </div>
+
+        {showSuggest ? (
+          <div className="m-suggest" role="listbox" aria-label="پیشنهادها">
+            {suggestions.stores.length ? (
+              <div className="m-suggest-group">
+                <h3>فروشگاه‌ها</h3>
+                {suggestions.stores.map((s) => (
+                  <Link key={s.id} href={storeHref(s)} className="m-suggest-row" role="option" aria-selected={false}>
+                    <span className="m-suggest-ic"><Ic n="store" c="sm" /></span>
+                    <span className="grow"><Highlight text={s.name} query={term} /><small>{s.tagline}</small></span>
+                    <Ic n="chevL" c="sm" />
+                  </Link>
+                ))}
+              </div>
+            ) : null}
+            {suggestions.products.length ? (
+              <div className="m-suggest-group">
+                <h3>محصولات</h3>
+                {suggestions.products.map(({ p, s }) => (
+                  <Link key={`${s.id}-${p.id}`} href={`${storeHref(s)}?p=${p.id}`} className="m-suggest-row" role="option" aria-selected={false}>
+                    <span className="m-suggest-ic"><Ic n="pkg" c="sm" /></span>
+                    <span className="grow"><Highlight text={p.name} query={term} /><small>{s.name} · {p.sec}</small></span>
+                    <Ic n="chevL" c="sm" />
+                  </Link>
+                ))}
+              </div>
+            ) : null}
+            {suggestions.cats.length ? (
+              <div className="m-suggest-group">
+                <h3>دسته‌بندی‌ها</h3>
+                <div className="m-suggest-cats">
+                  {suggestions.cats.map((c) => (
+                    <button key={c.id} type="button" className="chip" onClick={() => { setFilters((f) => ({ ...f, cat: c.id })); setSuggestOpen(false); }}>
+                      <Highlight text={c.name} query={term} />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+            {!suggestions.stores.length && !suggestions.products.length && !suggestions.cats.length ? (
+              <p className="m-suggest-none">پیشنهادی برای این عبارت پیدا نشد.</p>
+            ) : null}
+            <button type="button" className="m-suggest-all" onClick={() => setSuggestOpen(false)}>
+              نمایش همهٔ نتایج <Ic n="chevL" c="sm" />
+            </button>
+          </div>
+        ) : null}
+      </div>
+
+      <div className="m-filterbar" aria-label="مرتب‌سازی و فیلترها">
+        <label className="m-sort">
+          <Ic n="sliders" c="sm" />
+          <span className="sr">مرتب‌سازی</span>
+          <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} aria-label="مرتب‌سازی نتایج">
+            {SORTS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
+          </select>
+        </label>
+        <button type="button" className="m-filter-btn" aria-expanded={sheet} onClick={() => setSheet(true)}>
+          <Ic n="sliders" c="sm" />
+          فیلتر
+          {filterCount ? <b>{fa(filterCount)}</b> : null}
+        </button>
+        <div className="m-quick-filters">
+          <button type="button" className={`chip${filters.open ? " on" : ""}`} aria-pressed={filters.open} onClick={() => setFilters((f) => ({ ...f, open: !f.open }))}>
+            <Ic n="clock" c="sm" /> باز است
+          </button>
+          <button type="button" className={`chip${filters.discount ? " on" : ""}`} aria-pressed={filters.discount} onClick={() => setFilters((f) => ({ ...f, discount: !f.discount }))}>
+            <Ic n="percent" c="sm" /> تخفیف‌دار
+          </button>
+          <button type="button" className={`chip${filters.free ? " on" : ""}`} aria-pressed={filters.free} onClick={() => setFilters((f) => ({ ...f, free: !f.free }))}>
+            <Ic n="truck" c="sm" /> ارسال رایگان
+          </button>
+        </div>
+      </div>
+
+      {error ? (
+        <div className="card m-empty"><div className="empty"><div className="e-ic"><Ic n="alert" /></div><b>دریافت کاتالوگ ناموفق بود</b><div>{error}</div></div></div>
+      ) : rows === null ? (
+        <div aria-busy="true">{Array.from({ length: 5 }).map((_, i) => <div className="skeleton-block" style={{ height: 96, marginBottom: 12 }} key={i} />)}</div>
+      ) : filtered.length ? (
+        <div className="m-results" aria-live="polite">
+          <div className="m-results-count"><b>{fa(filtered.length)}</b> فروشگاه</div>
+          {filtered.map((s) => <CompactStoreCard key={s.id} s={s} />)}
+        </div>
+      ) : (
+        <div className="card m-empty">
+          <div className="empty">
+            <div className="e-ic"><Ic n="search" /></div>
+            <b>{term.trim() ? `هیچ نتیجه‌ای برای «${term.trim()}» نیست` : "با این فیلترها نتیجه‌ای نیست"}</b>
+            <div>
+              {filters.open || filters.discount || filters.free || filters.cat !== "all"
+                ? "فیلترها را کم کنید؛ شاید فروشگاه مرتبط در حال حاضر باز یا دارای ارسال رایگان نباشد."
+                : "عبارت کوتاه‌تر یا نام دسته‌بندی را امتحان کنید."}
+            </div>
+            <div className="m-empty-actions">
+              <button type="button" className="btn btn-primary" onClick={clear}>فیلترها را پاک کن</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {sheet ? (
+        <div className="sheet-layer" role="dialog" aria-modal="true" aria-labelledby="m-filter-title">
+          <button type="button" className="sheet-backdrop" aria-label="بستن فیلترها" onClick={() => setSheet(false)} />
+          <div className="sheet m-filter-sheet">
+            <div className="sheet-head">
+              <h2 id="m-filter-title">فیلترها</h2>
+              <button type="button" className="app-icon-btn" aria-label="بستن" onClick={() => setSheet(false)}><Ic n="x" /></button>
+            </div>
+            <div className="sheet-body">
+              <div className="m-filter-group">
+                <h3>دسته‌بندی</h3>
+                <div className="m-filter-cats">
+                  <button type="button" className={`chip${filters.cat === "all" ? " on" : ""}`} onClick={() => setFilters((f) => ({ ...f, cat: "all" }))}>همه</button>
+                  {CATS.map((c) => (
+                    <button key={c.id} type="button" className={`chip${filters.cat === c.id ? " on" : ""}`} onClick={() => setFilters((f) => ({ ...f, cat: c.id }))}>{c.name}</button>
+                  ))}
+                </div>
+              </div>
+              <div className="m-filter-group">
+                <h3>ویژگی‌ها</h3>
+                {[
+                  { key: "open" as const, label: "همین حالا باز است", icon: "clock" },
+                  { key: "discount" as const, label: "تخفیف‌دار", icon: "percent" },
+                  { key: "free" as const, label: "ارسال رایگان", icon: "truck" },
+                ].map((row) => (
+                  <button key={row.key} type="button" className="m-filter-row" aria-pressed={filters[row.key]} onClick={() => setFilters((f) => ({ ...f, [row.key]: !f[row.key] }))}>
+                    <span className={`m-check${filters[row.key] ? " on" : ""}`}>{filters[row.key] ? <Ic n="check" c="sm" /> : null}</span>
+                    <Ic n={row.icon} c="sm" />
+                    {row.label}
+                  </button>
+                ))}
+              </div>
+              <div className="m-filter-group">
+                <h3>مرتب‌سازی</h3>
+                {SORTS.map((s) => (
+                  <button key={s.key} type="button" className="m-filter-row" aria-pressed={sort === s.key} onClick={() => setSort(s.key)}>
+                    <span className={`m-radio${sort === s.key ? " on" : ""}`} />
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+              <div className="m-filter-foot">
+                <span>نمایش {fa(filtered.length)} مورد</span>
+                <div>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setFilters(EMPTY_FILTERS); }}>پاک کردن</button>
+                  <button type="button" className="btn btn-primary" onClick={() => setSheet(false)}>دیدن نتایج</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export function MarketplaceSearchPage() {
+  return (
+    <Suspense fallback={<SearchSkeleton />}>
+      <SearchScreen />
+    </Suspense>
+  );
+}
