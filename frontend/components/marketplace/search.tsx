@@ -92,7 +92,7 @@ function SearchScreen() {
   const demo = isDemoMode();
   const initialQ = params.get("q") || "";
   const initialF = (params.get("f") || "").split(",").filter(Boolean);
-  const initialCat = params.get("cat") || "all";
+  const initialCat = CATS.find(c=>c.id===params.get("cat"))?.id || "all";
   const initialSort = (params.get("sort") as SortKey) || "best";
 
   const [term, setTerm] = useState(initialQ);
@@ -124,7 +124,16 @@ function SearchScreen() {
   const [suggestOpen, setSuggestOpen] = useState(!initialQ);
   const [rows, setRows] = useState<ApiPublicStore[] | null>(demo ? [] : null);
   const [error, setError] = useState("");
-  const requestId = useRef(0);
+  const [attempt,retry] = useState(0);
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(()=>{
+    const el=dialog.current;
+    if (!sheet || !el) return;
+    const previous=document.body.style.overflow;
+    document.body.style.overflow="hidden";
+    el.showModal();
+    return ()=>{el.close();document.body.style.overflow=previous};
+  },[sheet]);
 
   useEffect(() => {
     const t = setTimeout(() => setDebounced(norm(term)), 200);
@@ -133,17 +142,19 @@ function SearchScreen() {
 
   useEffect(() => {
     if (demo) return;
-    const id = ++requestId.current;
-    apiFetch<{ results: ApiPublicStore[] }>("/commerce/public/stores/", { auth: false })
+    const controller = new AbortController();
+    apiFetch<{ results: ApiPublicStore[] }>("/commerce/public/stores/", { auth: false, signal:controller.signal })
       .then((res) => {
-        if (id === requestId.current) setRows(res.results);
+        if (!Array.isArray(res.results)) throw new Error("اطلاعات فروشگاه‌ها کامل نیست.");
+        if (!controller.signal.aborted) setRows(res.results);
       })
       .catch((err) => {
-        if (id !== requestId.current) return;
+        if (controller.signal.aborted) return;
         setRows([]);
         setError(err instanceof Error ? err.message : "دریافت کاتالوگ ناموفق بود.");
       });
-  }, [demo]);
+    return ()=>controller.abort();
+  }, [demo,attempt]);
 
   const stores: Store[] = useMemo(
     () => (demo ? STORES : (rows || []).map(apiStoreToStore)),
@@ -316,7 +327,16 @@ function SearchScreen() {
           </button>)}
         </div>
       </section>}
-      {filterCount>0 && <div className="search-reset"><span>{filters.cat!=="all" ? `${CATS.find(c=>c.id===filters.cat)?.name} · ` : ""}{fa(filterCount)} فیلتر فعال</span><button onClick={()=>setFilters(EMPTY_FILTERS)}>حذف فیلترها</button></div>}
+      {filterCount>0 && <div className="chosen-filters" aria-label="فیلترهای فعال">
+        {Object.entries({cat:CATS.find(c=>c.id===filters.cat)?.name, saved:"محبوب‌های من",open:"باز است",discount:"تخفیف‌دار",free:"ارسال رایگان"}).map(([key,label])=>{
+          const field=key as keyof Filters;
+          if(!label || filters[field]===EMPTY_FILTERS[field])return null;
+          return <button type="button" key={key} aria-label={`حذف فیلتر ${label}`} onClick={()=>setFilters(f=>({...f,[field]:EMPTY_FILTERS[field]}))}>
+            {label}<Ic n="x" c="sm"/>
+          </button>;
+        })}
+        {filterCount>1 && <button type="button" onClick={()=>setFilters(EMPTY_FILTERS)}>حذف همه</button>}
+      </div>}
       <div className="m-filterbar" aria-label="مرتب‌سازی و فیلترها">
         <label className="m-sort">
           <Ic n="sliders" c="sm" />
@@ -347,7 +367,9 @@ function SearchScreen() {
       </div>
 
       {error ? (
-        <div className="card m-empty"><div className="empty"><div className="e-ic"><Ic n="alert" /></div><b>دریافت کاتالوگ ناموفق بود</b><div>{error}</div></div></div>
+        <div className="card m-empty"><div className="empty"><div className="e-ic"><Ic n="alert" /></div><b>دریافت کاتالوگ ناموفق بود</b><div role="alert">{error}</div>
+          <button type="button" className="btn btn-primary" onClick={()=>{setRows(null);setError("");retry(n=>n+1)}}>تلاش دوباره</button>
+        </div></div>
       ) : rows === null ? (
         <div aria-busy="true">{Array.from({ length: 5 }).map((_, i) => <div className="skeleton-block" style={{ height: 96, marginBottom: 12 }} key={i} />)}</div>
       ) : filtered.length ? (
@@ -361,11 +383,12 @@ function SearchScreen() {
             <div className="e-ic"><Ic n="search" /></div>
             <b>{filters.saved && !favs.length ? "با لمس قلب روی فروشگاه، آن را اینجا نگه دار" : term.trim() ? `هیچ نتیجه‌ای برای «${term.trim()}» نیست` : "با این فیلترها نتیجه‌ای نیست"}</b>
             <div>
-              {filters.open || filters.discount || filters.free || filters.cat !== "all"
+              {filterCount>0
                 ? "فیلترها را کم کنید؛ شاید فروشگاه مرتبط در حال حاضر باز یا دارای ارسال رایگان نباشد."
                 : "عبارت کوتاه‌تر یا نام دسته‌بندی را امتحان کنید."}
             </div>
             <div className="m-empty-actions">
+              {filterCount>0 && term.trim() && <button type="button" className="btn btn-soft" onClick={()=>setFilters(EMPTY_FILTERS)}>جست‌وجو بدون فیلتر</button>}
               <button type="button" className="btn btn-primary" onClick={clear}>نمایش همهٔ فروشگاه‌ها</button>
             </div>
           </div>
@@ -373,8 +396,8 @@ function SearchScreen() {
       )}
 
       {sheet ? (
-        <div className="sheet-layer" role="dialog" aria-modal="true" aria-labelledby="m-filter-title">
-          <button type="button" className="sheet-backdrop" aria-label="بستن فیلترها" onClick={() => setSheet(false)} />
+        <dialog ref={dialog} className="sheet-layer search-dialog" onCancel={()=>setSheet(false)} aria-labelledby="m-filter-title">
+          <button type="button" tabIndex={-1} className="sheet-backdrop" aria-label="بستن فیلترها" onClick={() => setSheet(false)} />
           <div className="sheet m-filter-sheet">
             <div className="sheet-head">
               <h2 id="m-filter-title">فیلترها</h2>
@@ -415,7 +438,7 @@ function SearchScreen() {
                 ))}
               </div>
               <div className="m-filter-foot">
-                <span>نمایش {fa(filtered.length)} مورد</span>
+
                 <div>
                   <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setFilters(EMPTY_FILTERS); }}>پاک کردن</button>
                   <button type="button" className="btn btn-primary" onClick={() => setSheet(false)}>نمایش {fa(filtered.length)} فروشگاه</button>
@@ -423,7 +446,7 @@ function SearchScreen() {
               </div>
             </div>
           </div>
-        </div>
+        </dialog>
       ) : null}
     </div>
   );
