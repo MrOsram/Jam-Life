@@ -1,5 +1,6 @@
 "use client";
 
+import PlayLink from "./play-link";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { fa } from "@/lib/format";
@@ -37,10 +38,7 @@ export default function BottomNav() {
           <span>سفارش‌ها</span>
         </Link>
 
-        <Link href="/play" className={isActive("/play") ? "on" : ""} aria-current={isActive("/play") ? "page" : undefined}>
-          <span className="app-nav-ic"><Ic n="spark" /></span>
-          <span>جم‌پلی</span>
-        </Link>
+        <PlayLink mobile />
 
         <Link href="/profile" className={isActive("/profile") ? "on" : ""} aria-current={isActive("/profile") ? "page" : undefined}>
           <span className="app-nav-ic"><Ic n="user" /></span>

@@ -1,5 +1,6 @@
 "use client";
 
+import PlayLink from "./play-link";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useMemo, useState } from "react";
@@ -63,7 +64,7 @@ export default function Header() {
                 <Link href="/search?f=discount"><Ic n="tag" c="sm" /> پیشنهادهای امروز</Link>
                 <Link href="/subscriptions">اشتراک‌ها</Link>
                 <Link href="/club">باشگاه</Link>
-                <Link href="/play"><Ic n="spark" c="sm" /> جم‌پلی</Link>
+                <PlayLink />
               </div>
             </div>
           </details>

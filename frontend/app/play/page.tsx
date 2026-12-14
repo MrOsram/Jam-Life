@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { buildId as cityPlayVersion } from "../../public/cityplay/version.json";
+import MarketBridge from "./MarketBridge";
 import LocalPlay from "./LocalPlay";
 import { isDemoMode } from "@/lib/demo";
 import dynamic from "next/dynamic";
@@ -133,11 +134,7 @@ export default function PlayPage() {
   if (classic) return isDemoMode() ? <LocalPlay /> : <ServerPlay onGuest={() => setClassic(false)} />;
   return (
     <section className="local-play">
-      <nav className="jp-top" aria-label="جم‌پلی">
-        <Link href="/">بازار جم</Link>
-        <strong>جم‌پلی</strong>
-        <button type="button" onClick={() => setClassic(true)}>{isDemoMode() ? "نسخهٔ قبلی" : "بازی آنلاین"}</button>
-      </nav>
+      <MarketBridge onClassic={()=>setClassic(true)} />
       <iframe title="جم‌پلی" src={`/cityplay/index.html?v=${cityPlayVersion}`} allowFullScreen />
     </section>
   );

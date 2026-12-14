@@ -4,7 +4,8 @@
    active order → categories → promotions → reorder → store rails. */
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { Gamepad2, Trophy, ChevronLeft } from "lucide-react";
+import { useEffect, useState, useMemo } from "react";
 import { CATS, STATUS, brandMonogram, openState, productById, store, storeImage, type Store } from "@/lib/data";
 import { fa, faD } from "@/lib/format";
 import { useJam } from "@/lib/state";
@@ -246,8 +247,8 @@ function Promotions({ stores }: { stores: Store[] }) {
       href: "/play",
       icon: "spark",
       overline: "جم‌پلی",
-      title: "خرید کن، بازی کن، پاداش بگیر",
-      body: "برای وقت آزادت یک مسیر تازه؛ پاداش پس از تأیید خرید.",
+      title: "بین خریدها، یک دست بازی کن",
+      body: "آرنا، محاصره و چوب‌شکن در جم‌پلی",
       tone: "brand",
     },
     {
@@ -327,16 +328,23 @@ export function MarketplaceHome({ stores, demo }: { stores: Store[]; demo: boole
 }
 
 function JamPlayBanner() {
-  return (
-    <Link href="/play" className="m-play-banner">
-      <span className="m-play-ic">
-        <Ic n="spark" />
-      </span>
-      <span className="grow">
-        <b>یک استراحت کوچک، یک پاداش واقعی</b>
-        <small>در جم‌پلی بازی کن و پاداش خرید بعدی‌ات را ببین.</small>
-      </span>
-      <Ic n="chevL" c="sm" />
-    </Link>
-  );
+  const [cups,setCups]=useState<number|null>(null);
+  useEffect(()=>{
+    function refresh(){
+      try {
+        const saved=JSON.parse(localStorage.getItem('isfahan.cityplay.v10')||'null');
+        setCups(Number.isFinite(saved?.trophies)?saved.trophies:null);
+      } catch {setCups(null)}
+    }
+    refresh();
+    window.addEventListener('storage',refresh);
+    return ()=>window.removeEventListener('storage',refresh);
+  },[]);
+  return <Link className="market-game" href="/play?from=%2F">
+    <img src="/jamplay/art-th.webp" alt="" width="92" height="92" loading="lazy"/>
+    <div><strong><Gamepad2 size={21}/> جم‌پلی</strong>
+      <span>{cups===null?'پایگاه بساز و وارد آرنا شو':<><Trophy size={16}/> {fa(cups)} کاپ · روی این دستگاه</>}</span>
+    </div>
+    <b>{cups===null?'شروع بازی':'ادامه بازی'}<ChevronLeft size={18}/></b>
+  </Link>;
 }
