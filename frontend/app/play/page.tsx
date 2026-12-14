@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { buildId as cityPlayVersion } from "../../public/cityplay/version.json";
 import LocalPlay from "./LocalPlay";
 import { isDemoMode } from "@/lib/demo";
 import dynamic from "next/dynamic";
@@ -137,7 +138,7 @@ export default function PlayPage() {
         <strong>جم‌پلی</strong>
         <button type="button" onClick={() => setClassic(true)}>{isDemoMode() ? "نسخهٔ قبلی" : "بازی آنلاین"}</button>
       </nav>
-      <iframe title="بازی اصفهان" src="/cityplay/index.html" allowFullScreen />
+      <iframe title="بازی اصفهان" src={`/cityplay/index.html?v=${cityPlayVersion}`} allowFullScreen />
     </section>
   );
 }
