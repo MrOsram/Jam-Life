@@ -18,20 +18,31 @@ export function Input({
   ...props
 }: InputProps) {
   const Comp = textarea ? "textarea" : "input"
+  const generatedId = React.useId()
+  const inputId = props.id ?? generatedId
+  const errorId = error ? `${inputId}-error` : undefined
+  const describedBy = [props["aria-describedby"], errorId].filter(Boolean).join(" ") || undefined
 
   return (
-    <Comp
-      type={textarea ? "text" : undefined}
-      className={cx(
-        "w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-sm dark:text-gray-100 focus outline-none focus:ring-2 focus:ring-primary-400 focus:border-primary-400 disabled:opacity-50",
-        "placeholder:text-gray-400",
-        textarea ? "resize-none min-h-[84px]" : "",
-        className
-      )}
-      placeholder={placeholder}
-      disabled={disabled}
-      {...props}
-    />
+    <>
+      <Comp
+        {...props}
+        id={inputId}
+        type={textarea ? "text" : undefined}
+        aria-invalid={error ? true : props["aria-invalid"]}
+        aria-describedby={describedBy}
+        className={cx(
+          "w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-sm dark:text-gray-100 focus outline-none focus:ring-2 focus:ring-primary-400 focus:border-primary-400 disabled:opacity-50",
+          "placeholder:text-gray-400",
+          textarea ? "resize-none min-h-[84px]" : "",
+          error ? "border-red-600 focus:border-red-600 focus:ring-red-400" : "",
+          className
+        )}
+        placeholder={placeholder}
+        disabled={disabled}
+      />
+      {error ? <p id={errorId} className="mt-1 text-xs text-red-700 dark:text-red-300" role="alert">{error}</p> : null}
+    </>
   )
 }
 
@@ -71,18 +82,30 @@ export function Select({
   children,
   ...props
 }: React.SelectHTMLAttributes<HTMLSelectElement> & { placeholder?: string; error?: string; disabled?: boolean }) {
+  const generatedId = React.useId()
+  const selectId = props.id ?? generatedId
+  const errorId = error ? `${selectId}-error` : undefined
+  const describedBy = [props["aria-describedby"], errorId].filter(Boolean).join(" ") || undefined
+
   return (
-    <select
-      className={cx(
-        "w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-sm dark:text-gray-100 focus outline-none focus:ring-2 focus:ring-primary-400 focus:border-primary-400 disabled:opacity-50",
-        className
-      )}
-      disabled={disabled}
-      {...props}
-    >
-      <option value="" disabled>{placeholder}</option>
-      {children}
-    </select>
+    <>
+      <select
+        {...props}
+        id={selectId}
+        aria-invalid={error ? true : props["aria-invalid"]}
+        aria-describedby={describedBy}
+        className={cx(
+          "w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-sm dark:text-gray-100 focus outline-none focus:ring-2 focus:ring-primary-400 focus:border-primary-400 disabled:opacity-50",
+          error ? "border-red-600 focus:border-red-600 focus:ring-red-400" : "",
+          className
+        )}
+        disabled={disabled}
+      >
+        <option value="" disabled>{placeholder}</option>
+        {children}
+      </select>
+      {error ? <p id={errorId} className="mt-1 text-xs text-red-700 dark:text-red-300" role="alert">{error}</p> : null}
+    </>
   )
 }
 

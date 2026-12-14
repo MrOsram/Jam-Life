@@ -73,9 +73,12 @@ export default function VisitClient({ storeId }: { storeId: string }) {
     return () => { active = false; };
   }, [businessId, validId, isAuthenticated]);
 
+  const requestStatusId = requestStatus?.id;
+  const requestStatusState = requestStatus?.status;
+
   useEffect(() => {
-    if (!isAuthenticated || !requestStatus || requestStatus.status !== "pending") return;
-    const id = requestStatus.id;
+    if (!isAuthenticated || requestStatusState !== "pending" || requestStatusId === undefined) return;
+    const id = requestStatusId;
     let active = true;
     let inFlight = false;
     const check = async () => {
@@ -92,13 +95,14 @@ export default function VisitClient({ storeId }: { storeId: string }) {
     const timer = setInterval(check, 5000);
     document.addEventListener("visibilitychange", check);
     return () => { active = false; clearInterval(timer); document.removeEventListener("visibilitychange", check); };
-  }, [businessId, isAuthenticated, requestStatus?.id, requestStatus?.status]);
+  }, [businessId, isAuthenticated, requestStatusId, requestStatusState]);
 
+  const refreshPurchases = purchases.refresh;
   useEffect(() => {
-    if (requestStatus?.status === "confirmed" || requestStatus?.status === "revoked") {
-      void purchases.refresh();
+    if (requestStatusState === "confirmed" || requestStatusState === "revoked") {
+      void refreshPurchases();
     }
-  }, [requestStatus?.status, purchases.refresh]);
+  }, [requestStatusState, refreshPurchases]);
 
   const issue = async () => {
     setErr("");

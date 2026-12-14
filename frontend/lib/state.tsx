@@ -115,10 +115,11 @@ export function JamProvider({ children }: { children: React.ReactNode }) {
   const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
 
   useEffect(() => {
+    const toastTimers = timers.current;
     hydrateApiStores();
     setSt(load());
     setReady(true);
-    return () => Object.values(timers.current).forEach(clearTimeout);
+    return () => Object.values(toastTimers).forEach(clearTimeout);
   }, []);
 
   useEffect(() => {
