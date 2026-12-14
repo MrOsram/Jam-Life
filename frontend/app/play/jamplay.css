@@ -1696,7 +1696,15 @@
 body:has(.local-play){overflow:hidden}
 body:has(.local-play) :is(.app-header,.app-mobile-search,.app-bottom-nav,.cart-dock,footer){display:none!important}
 .local-play{position:fixed;inset:0;z-index:100;background:var(--surface);display:flex;flex-direction:column;height:100dvh}
-.local-play>div{display:flex;justify-content:space-between;align-items:center;padding:env(safe-area-inset-top) 14px 0;font-size:14px}
-.local-play a{display:grid;place-items:center;color:var(--brand);min-height:44px;font-weight:700}
 .local-play iframe{width:100%;flex:1;min-height:0;border:0}
 .local-play p{text-align:center;padding:16px}
+.local-play .jp-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:#302258;color:#fff;padding:calc(5px + env(safe-area-inset-top)) max(10px,3vw) 5px;font-size:14px}
+.jp-top :is(a,strong){display:flex;align-items:center;gap:5px;min-height:44px;color:inherit;font-weight:700}
+.jp-top strong{font-size:18px}
+.jp-top strong svg{color:#ffda75}
+.jp-top a{justify-self:start;padding-inline:6px;border-radius:12px}
+.jp-top a:last-child{justify-self:end;color:#ffdf91;background:#ffffff12;padding-inline:10px}
+.jp-top a:is(:hover,:focus-visible){background:#ffffff26}
+.local-play .jp-loader{flex:1;display:grid;place-content:center;justify-items:center;gap:12px;color:var(--brand);font-weight:700}
+.local-play [role=alert]{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px}
+@media(max-width:359px){.jp-top strong svg,.jp-top a:last-child svg{display:none}.jp-top strong{font-size:16px}}
