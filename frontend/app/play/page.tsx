@@ -1,26 +1,20 @@
 "use client";
 
-import { buildId as cityPlayVersion } from "../../public/cityplay/version.json";
 import MarketBridge from "./MarketBridge";
-import { isDemoMode } from "@/lib/demo";
 import dynamic from "next/dynamic";
-import { useState } from 'react';
 import './bridge.css';
 
 function LoadingGame() {
   return <p role="status" className="center">در حال بارگذاری بازی…</p>;
 }
 
-const LocalPlay = dynamic(() => import('./LocalPlay'), { loading: LoadingGame });
 const ServerPlay = dynamic(() => import('./ServerPlay'), { loading: LoadingGame });
 
 export default function PlayPage() {
-  const [classic, setClassic] = useState(false);
-  if (classic) return isDemoMode() ? <LocalPlay /> : <ServerPlay onGuest={() => setClassic(false)} />;
   return (
     <section className="local-play">
-      <MarketBridge onClassic={()=>setClassic(true)} />
-      <iframe title="جم‌پلی" src={`/cityplay/index.html?v=${cityPlayVersion}`} allowFullScreen />
+      <MarketBridge />
+      <ServerPlay />
     </section>
   );
 }

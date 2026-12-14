@@ -4,10 +4,9 @@ import Link from 'next/link';
 import {useEffect,useRef,useState} from 'react';
 import {Gamepad2,Store,ShoppingBag,ChevronRight,ChevronLeft,Package,Search,X,Undo2} from 'lucide-react';
 import {useJam} from '@/lib/state';
-import {isDemoMode} from '@/lib/demo';
 import {fa} from '@/lib/format';
 
-export default function MarketBridge({onClassic}:{onClassic:()=>void}){
+export default function MarketBridge(){
   const dialog=useRef<HTMLDialogElement>(null);
   const {favs,cartCount,cartTotal}=useJam();
   const [bag,setBag]=useState(false);
@@ -37,7 +36,6 @@ export default function MarketBridge({onClassic}:{onClassic:()=>void}){
         <Link href="/search"><Search/>جست‌وجوی فروشگاه‌ها<ChevronLeft/></Link>
         </>}
         <button className="stay" onClick={()=>dialog.current?.close()}>ادامهٔ بازی</button>
-        {!bag && <button className="classic" onClick={onClassic}>{isDemoMode()?'جم‌پلی نسخهٔ قبلی':'بازی آنلاین'}</button>}
       </section>
     </dialog>
   </>;
