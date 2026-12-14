@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { STORES, storeImage } from "../lib/data.ts";
+import { STORES, storeImage, openState } from "../lib/data.ts";
 import { optionUnitPrice } from "../lib/marketplace.ts";
 import { norm } from "../lib/format.ts";
 
@@ -23,4 +23,13 @@ test("store imagery never substitutes another business's photo", () => {
 
   const unknown = { ...known, id: "unknown-store", coverImage: undefined };
   assert.equal(storeImage(unknown), null);
+});
+
+test('unsorted shifts, empty schedules and a mutated clock snapshot', () => {
+  const store = { ...STORES[0], hours: [['22:00','02:00'],['09:00','13:00']] as [string,string][] };
+  const d = new Date('2025-02-01T01:59:00+03:30');
+  assert.equal(openState(store, d).open, true);
+  d.setMinutes(d.getMinutes()+1);
+  assert.deepEqual(openState(store, d), {open:false,opensAt:'09:00',tomorrow:false});
+  assert.deepEqual(openState({...store,hours:[]},d), {open:false});
 });
