@@ -2,6 +2,12 @@ FROM node:20-alpine AS builder
 
 WORKDIR /app
 
+# Next.js serializes rewrites into the production build, so the backend
+# destination must be available at build time (not only in the runtime env).
+# Compose uses the service DNS name `backend` on the shared network.
+ARG API_INTERNAL_URL=http://backend:8000
+ENV API_INTERNAL_URL=${API_INTERNAL_URL}
+
 # Install dependencies
 COPY package.json package-lock.json ./
 RUN npm ci

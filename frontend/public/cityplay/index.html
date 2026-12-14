@@ -47,7 +47,12 @@ var l=document.getElementById('canonicalLink');if(l&&!l.getAttribute('href'))l.r
     .hud-title{padding:7px 14px;border:1px solid #d8e2ee;border-radius:14px;background:#fff;color:#1e3b64;font-size:1.1rem!important}
     @media(max-width:480px){.hud{min-height:66px;gap:7px;padding:8px 12px}.hud-res{gap:5px}.hud .res{height:42px;min-height:42px;padding-inline:8px;border-radius:13px;font-size:.84rem}.hud .icon-btn{width:40px;height:40px;border-radius:13px}.hud .hud-bell{width:40px;height:40px}.hud .hud-me{min-height:46px;padding:3px 6px;gap:7px;border-radius:15px}.hud .hud-me .avatar{width:38px;height:38px}.hud .hud-name b{font-size:.84rem}}
     @media(max-width:360px){.hud{padding-inline:8px;gap:5px}.hud-res{gap:4px}.hud .res{height:40px;min-height:40px;padding-inline:6px}.hud .icon-btn,.hud .hud-bell{width:38px;height:38px}.hud .hud-me{padding-inline:4px}}
+    @media(max-width:359px){.hud .hud-me{flex:0 0 44px;width:44px;max-width:44px;min-height:44px;height:44px;padding:0;justify-content:center;border-color:transparent;background:transparent;box-shadow:none}.hud .hud-me .avatar{width:40px;height:40px}}
     @media(min-width:1024px){.hud{min-height:76px;padding:12px 28px;gap:14px}.hud-res{gap:10px}.hud .res{height:48px;min-height:48px;padding-inline:14px}.hud .icon-btn{width:46px;height:46px}.hud-title{margin-inline-end:8px!important}}
+    .hud :is(button,[role=button]):focus-visible{outline:3px solid #e4a817;outline-offset:3px;z-index:2}
+    .hud .res:active,.hud .icon-btn:active{transform:translateY(1px)}
+    @media(hover:hover){.hud .res:hover,.hud .icon-btn:hover{border-color:#aebfd4;box-shadow:0 3px 9px #243b5818}}
+    @media(forced-colors:active){.hud{border-bottom:1px solid CanvasText}.hud :is(button,[role=button]):focus-visible{outline-color:Highlight}}
     @media(prefers-reduced-motion:reduce){.hud .res,.hud .icon-btn{transition:none}}
   </style>
 <script>addEventListener('keydown',function(e){if(e.key==='Tab')document.documentElement.classList.add('kbd')},true);addEventListener('pointerdown',function(){document.documentElement.classList.remove('kbd')},true)</script>
