@@ -343,7 +343,7 @@ export function CheckoutForm(props: Props) {
                     >
                       <span className="oi"><Ic n="home" /></span>
                       <span className="grow">
-                        <b style={{ display: "block", fontSize: "14.5px" }}>{item.title}</b>
+                        <b style={{ display: "block", fontSize: 14 }}>{item.title}</b>
                         <span className="muted" style={{ fontSize: 14 }}>{item.text}</span>
                       </span>
                       {item.id === address?.id ? <Ic n="check" /> : null}

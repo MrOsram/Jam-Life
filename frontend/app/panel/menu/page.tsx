@@ -642,7 +642,7 @@ function PanelMenuInner() {
             {showPicker ? (
               <div style={{ marginBottom: 14 }}>
                 <b style={{ fontSize: 14 }}>منوی QR</b>
-                <p className="muted" style={{ margin: "2px 0 10px", fontSize: 13 }}>
+                <p className="muted" style={{ margin: "2px 0 10px", fontSize: 14 }}>
                   این کسب‌وکار چند منوی منتشرشده دارد؛ QR هر منو فقط به همان منو اشاره می‌کند. منوی موردنظر را انتخاب کنید.
                 </p>
                 <div
@@ -726,7 +726,7 @@ function PanelMenuInner() {
                   ) : null}
                 </div>
                 {ready ? (
-                  <p className="muted" style={{ margin: 0, fontSize: 13 }}>
+                  <p className="muted" style={{ margin: 0, fontSize: 14 }}>
                     QR منوی «<b>{ready.menuTitle}</b>» —{" "}
                     <span dir="ltr">{ready.menuSlug}</span>
                   </p>
