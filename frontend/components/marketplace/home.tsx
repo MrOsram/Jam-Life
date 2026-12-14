@@ -320,9 +320,9 @@ export function MarketplaceHome({ stores, demo }: { stores: Store[]; demo: boole
       <Promotions stores={stores} />
       {demo ? <ReorderSection /> : null}
 
-      {rails.map((rail) => (
+      {rails.map((rail, index) => (
         <div key={rail.title}>
-          <StoreRail title={rail.title} href={rail.href} stores={rail.stores} />
+          <StoreRail title={rail.title} href={rail.href} stores={rail.stores} prioritizeFirst={index === 0} />
         </div>
       ))}
 
