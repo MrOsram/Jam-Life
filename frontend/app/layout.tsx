@@ -32,7 +32,10 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#FCFDFB",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
+    { media: "(prefers-color-scheme: dark)", color: "#0E1512" },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -45,7 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <NetworkStatus />
         <ServiceWorkerRegistration />
-        <a className="sr" href="#app">رفتن به محتوای اصلی</a>
+        <a className="skip-link" href="#app">رفتن به محتوای اصلی</a>
         <noscript>
           <p style={{ padding: 24, textAlign: "center", fontFamily: "var(--font)" }}>
             برای استفاده از جم لایف، جاوا اسکریپت مرورگر را فعال کنید.

@@ -21,7 +21,7 @@ export function ActiveOrderBanner({ o }: { o: Order }) {
       className="card active-order-banner"
       style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 16px", marginTop: 16, borderColor: "var(--brand-400)" }}
     >
-      <span className={`big-status tone tone-${s.tone}`} style={{ width: 48, height: 48, borderRadius: 13, fontSize: 24 }}>
+      <span className={`big-status tone tone-${s.tone}`} style={{ width: 48, height: 48, borderRadius: 12, fontSize: 24 }}>
         <span className={`brand-monogram bm-${s.id}`}>{brandMonogram(s)}</span>
       </span>
       <span className="grow">

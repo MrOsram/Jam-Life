@@ -141,11 +141,20 @@ export function HomePage() {
               <button
                 type="button"
                 role="tab"
+                id="home-mode-delivery"
                 aria-selected={mode === "delivery"}
+                aria-controls="home-store-results"
+                tabIndex={mode === "delivery" ? 0 : -1}
                 className={mode === "delivery" ? "on" : ""}
                 data-act="mode"
                 data-v="delivery"
                 onClick={() => setMode("delivery")}
+                onKeyDown={(e) => {
+                  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+                  e.preventDefault();
+                  setMode("pickup");
+                  document.getElementById("home-mode-pickup")?.focus();
+                }}
               >
                 <Ic n="truck" />
                 ارسال به محل
@@ -153,11 +162,20 @@ export function HomePage() {
               <button
                 type="button"
                 role="tab"
+                id="home-mode-pickup"
                 aria-selected={mode === "pickup"}
+                aria-controls="home-store-results"
+                tabIndex={mode === "pickup" ? 0 : -1}
                 className={mode === "pickup" ? "on" : ""}
                 data-act="mode"
                 data-v="pickup"
                 onClick={() => setMode("pickup")}
+                onKeyDown={(e) => {
+                  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+                  e.preventDefault();
+                  setMode("delivery");
+                  document.getElementById("home-mode-delivery")?.focus();
+                }}
               >
                 <Ic n="walk" />
                 تحویل حضوری
@@ -165,7 +183,7 @@ export function HomePage() {
             </div>
           </div>
         </div>
-        <div className="grid-stores home-store-grid">
+        <div className="grid-stores home-store-grid" id="home-store-results" role="tabpanel" aria-labelledby={mode === "delivery" ? "home-mode-delivery" : "home-mode-pickup"}>
           {homeStores.map((s) => (
             <StoreCard key={s.id} s={s} pickupMode={mode === "pickup"} />
           ))}
@@ -189,7 +207,7 @@ export function HomePage() {
               style={s.chainColor ? ({ "--chain-color": s.chainColor } as React.CSSProperties) : undefined}
             >
               <Link href={`/store/${s.id}`} className="life-chain-link" aria-label={`کاتالوگ نمایشی ${s.name}`}>
-                <span className="life-chain-logo" style={s.id === "h1" ? { fontSize: 15 } : undefined}>
+                <span className="life-chain-logo" style={s.id === "h1" ? { fontSize: 16 } : undefined}>
                   {s.chainShort}
                 </span>
                 <span>
@@ -274,7 +292,7 @@ export function HomePage() {
             </Link>
           </div>
           <Link href="/store/s3" className="hero-credit">
-            <span className="credit-logo" style={{ fontSize: 10 }}>
+            <span className="credit-logo" style={{ fontSize: 12 }}>
               ساحل
             </span>
             <span>
