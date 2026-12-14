@@ -397,7 +397,7 @@ function SearchScreen() {
             </details>}
           </section>}
           <div className="m-results-count"><b>{fa(filtered.length)}</b> فروشگاه</div>
-          {filtered.map((s) => <CompactStoreCard key={s.id} s={s} />)}
+          {filtered.map((s, index) => <CompactStoreCard key={s.id} s={s} priority={index === 0} />)}
         </div>
       ) : (
         <div className="card m-empty">

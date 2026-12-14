@@ -38,12 +38,21 @@ function distanceLabel(s: Store) {
   return `${km.toLocaleString("fa-IR", { maximumFractionDigits: 1 })} کیلومتر`;
 }
 
-export function StoreCover({ s, compact = false }: { s: Store; compact?: boolean }) {
+export function StoreCover({ s, compact = false, priority = false }: { s: Store; compact?: boolean; priority?: boolean }) {
   const img = storeImage(s);
   if (img) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
-      <img className="media-photo" src={img} alt="" loading={compact ? "lazy" : "lazy"} />
+      <img
+        className="media-photo"
+        src={img}
+        alt=""
+        loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : "auto"}
+        decoding="async"
+        width={compact ? 320 : 640}
+        height={compact ? 320 : 360}
+      />
     );
   }
   return (
@@ -56,9 +65,11 @@ export function StoreCover({ s, compact = false }: { s: Store; compact?: boolean
 export default function MarketplaceStoreCard({
   s,
   layout = "grid",
+  priority = false,
 }: {
   s: Store;
   layout?: "grid" | "rail" | "compact";
+  priority?: boolean;
 }) {
   const { favs, toggleFav, toast } = useJam();
   const st = useStoreOpenState(s);
@@ -78,7 +89,7 @@ export default function MarketplaceStoreCard({
   return (
     <article className="ms-card" data-layout={layout}>
       <Link href={storeHref(s)} className="ms-media" aria-label={`مشاهده ${s.name}`}>
-        <StoreCover s={s} compact={layout === "compact"} />
+        <StoreCover s={s} compact={layout === "compact"} priority={priority} />
         {s.discount > 0 ? <span className="ms-discount">٪{fa(s.discount)}</span> : null}
         <span className="ms-avail" data-open={s.api ? "true" : String(st.open)}>
           <span className="dot" />
@@ -138,11 +149,13 @@ export function StoreRail({
   href,
   stores,
   loading = false,
+  prioritizeFirst = false,
 }: {
   title: string;
   href: string;
   stores: Store[];
   loading?: boolean;
+  prioritizeFirst?: boolean;
 }) {
   if (!loading && !stores.length) return null;
   return (
@@ -165,9 +178,9 @@ export function StoreRail({
                 </div>
               </div>
             ))
-          : stores.map((s) => (
+          : stores.map((s, i) => (
               <div role="listitem" key={s.id}>
-                <MarketplaceStoreCard s={s} layout="rail" />
+                <MarketplaceStoreCard s={s} layout="rail" priority={prioritizeFirst && i === 0} />
               </div>
             ))}
       </div>
@@ -175,8 +188,8 @@ export function StoreRail({
   );
 }
 
-export function CompactStoreCard({ s }: { s: Store }) {
-  return <MarketplaceStoreCard s={s} layout="compact" />;
+export function CompactStoreCard({ s, priority = false }: { s: Store; priority?: boolean }) {
+  return <MarketplaceStoreCard s={s} layout="compact" priority={priority} />;
 }
 
 /* Home rails use the same data as the catalog; this keeps their source honest. */
