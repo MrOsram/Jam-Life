@@ -1,4 +1,5 @@
 "use client";
+import { ChevronRight, Axe, Gamepad2, RotateCw } from 'lucide-react';
 import Link from 'next/link';
 import {useEffect,useRef,useState} from 'react';
 import {useRouter} from 'next/navigation';
@@ -8,8 +9,11 @@ export default function LocalPlay(){
   const frame=useRef<HTMLIFrameElement>(null);
   const router=useRouter();
   const [failed,setFailed]=useState(false);
+  const [attempt,retry]=useState(0);
+  const [loaded,setLoaded]=useState(false);
   const [source,setSource]=useState('');
   useEffect(()=>{
+    setFailed(false);
     const controller=new AbortController();
     function receive(event:MessageEvent){
       if(!frame.current || event.source!==frame.current.contentWindow || event.origin!=='null')return;
@@ -42,10 +46,17 @@ export default function LocalPlay(){
       setSource(html.replace('<head>',()=>'<head>'+bridge));
     }).catch(()=>{if(!controller.signal.aborted)setFailed(true)});
     return ()=>{controller.abort();window.removeEventListener('message',receive)};
-  },[router]);
+  },[router,attempt]);
   return <section className="local-play">
-    <div><Link href="/">بازار جم</Link><strong>جم‌پلی · محلی</strong><Link href="/play/chub-shekan">چوب‌شکن</Link></div>
-    {failed && <p role="alert">بارگذاری یا ذخیرهٔ محلی در دسترس نیست.</p>}
-    {source?<iframe ref={frame} title="جم‌پلی" sandbox="allow-scripts allow-downloads allow-modals" srcDoc={source}/>:!failed && <p role="status">در حال آماده‌سازی جم‌پلی…</p>}
+    <nav className="jp-top" aria-label="ناوبری بازی">
+      <Link href="/"><ChevronRight size={18}/>بازار جم</Link>
+      <strong><Gamepad2 size={21}/>جم‌پلی</strong>
+      <Link href="/play/chub-shekan"><Axe size={17}/>چوب‌شکن</Link>
+    </nav>
+    {failed && <p role="alert">{source ? 'ذخیرهٔ محلی ممکن نیست؛ با خروج، پیشرفت جدید از دست می‌رود.' : 'بازی بارگذاری نشد.'}
+      {!source && <button className="btn" onClick={()=>retry(n=>n+1)}><RotateCw size={16}/>تلاش دوباره</button>}
+    </p>}
+    {source && <iframe ref={frame} title="جم‌پلی" sandbox="allow-scripts allow-downloads allow-modals" srcDoc={source} onLoad={()=>setLoaded(true)}/>}
+    {!loaded && !failed && <div className="jp-loader" role="status"><Gamepad2 size={46}/>در حال آماده‌سازی شهر…</div>}
   </section>;
 }
