@@ -138,7 +138,7 @@ export default function PlayPage() {
         <strong>جم‌پلی</strong>
         <button type="button" onClick={() => setClassic(true)}>{isDemoMode() ? "نسخهٔ قبلی" : "بازی آنلاین"}</button>
       </nav>
-      <iframe title="بازی اصفهان" src={`/cityplay/index.html?v=${cityPlayVersion}`} allowFullScreen />
+      <iframe title="جم‌پلی" src={`/cityplay/index.html?v=${cityPlayVersion}`} allowFullScreen />
     </section>
   );
 }
