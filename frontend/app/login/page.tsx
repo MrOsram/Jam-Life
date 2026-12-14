@@ -124,7 +124,7 @@ export default function LoginPage() {
         <p className="c7-error" role="alert">{err}</p>
         {notice ? <p className="c7-small">{notice}</p> : null}
         <p className="c7-small">
-          <Link href="/">بازگشت به بازار جم</Link>
+          <Link className="c7-text-link" href="/">بازگشت به بازار جم</Link>
         </p>
       </section>
     </div>

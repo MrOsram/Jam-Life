@@ -3914,3 +3914,52 @@ button,select,input,textarea{color:inherit}
 @media (max-width:760px){
   :is(.sheet,.modal){overscroll-behavior:contain;}
 }
+
+
+/* OCD visual pass · one 12px silhouette for content cards across the app.
+   Hero artwork, dialogs, pills and media masks retain their distinct roles. */
+.ui6 :is(.card,.rv-card,.ms-card,.ms-item,.faq,.store-card,.product-card,.p-card,.item,
+  .signature-card,.plan,.feat,.step,.o-card,.summary,.co-step,.kpi,.stat,.filters,
+  .panel-nav,.p-side,.everyday-card,.partner-proof,.life-retail-product,.m9-offer,
+  .m9-plan,.g10-offer,.g10-gold-hero,.g10-service-status,.g10-featured-store){
+  border-radius:var(--radius-md);
+}
+.ui6 .ms-card[data-layout="compact"]{border-radius:var(--radius-md)}
+.ui6 .ms-item-media{border-radius:var(--radius-sm)}
+.ui6 body[data-view="home"] :is(.store-card,.p-card,.everyday-card,.partner-proof,.v4-deals,.v4-services>a){
+  border-radius:var(--radius-md);
+}
+.ui6 body[data-view="store"] .store-profile{border-radius:var(--radius-md)}
+
+
+/* Touch precision · keep the visual button variants compact on desktop, but
+   give mobile controls a consistent 44px hit area even when old declarations
+   set a smaller fixed height or a more specific zero minimum. */
+@media (pointer:coarse){
+  .ui6 :is(.chip,.m-see-all,.ms-tab,.dm-v4 .dm-tabs>a,
+    .dm-v4 .dm-utility .seg button,.dm-mode .seg button,.home-mode .seg button,
+    .dm-fulfillment button,.dm-home,.m-filter-row){
+    height:auto;
+    min-height:44px;
+  }
+  .ui6 .ms-card .ms-fav{
+    width:44px;
+    height:44px;
+    min-width:44px;
+    min-height:44px;
+  }
+  .ui6 :is(.stepper button,.dm-v4 .item-purchase .stepper button){
+    width:44px;
+    height:44px;
+    min-width:44px;
+    min-height:44px;
+  }
+  .ui6 .item-purchase .add,.ui6 .dm-v4 .item-purchase .add{
+    min-height:44px;
+  }
+  .ui6 .dm-v4 .dm-foot>a,.ui6 .dm-v4 .dm-powered a,.ui6 .app-card-head .link{
+    display:inline-flex;
+    align-items:center;
+    min-height:44px;
+  }
+}
