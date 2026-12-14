@@ -26,6 +26,7 @@ jobs:
       - run: npm run build --prefix .pages
         env:
           NEXT_PUBLIC_API_BASE: ${{ vars.NEXT_PUBLIC_API_BASE }}
+      - run: python pages/verify.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .pages/out

@@ -117,3 +117,4 @@ body[data-view=search] :is(.app-mobile-search,.app-header-search){display:none}
   .mk-search .m-quick-filters .chip{flex:none}
 }
 @media(max-height:540px){.mk-search .m-filterbar{position:static}}
+#plans, #faq { scroll-margin-block-start: calc(var(--header-h, 80px) + 16px); }

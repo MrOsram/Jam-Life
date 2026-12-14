@@ -76,7 +76,7 @@ export function BusinessPage() {
         ))}
       </nav>
 
-      <div className="g10-offers">
+      <div className="g10-offers" id="plans">
         {OFFERS.map((o) => (
           <article className={`g10-offer ${o.kind}`} key={o.kind}>
             <div className="g10-offer-top">
@@ -153,6 +153,25 @@ export function BusinessPage() {
         </Link>
       </section>
       </div>
+
+      <section className="container section" id="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">پرسش‌های متداول و شرایط سفارش</h2>
+        <div className="card faq">
+          {[
+            ["سفارش نمایشی چه تفاوتی با سفارش واقعی دارد؟", "در حالت نمایشی سفارش فقط در همین مرورگر ذخیره می‌شود. پرداخت، ارسال و ثبت سفارش نزد فروشنده انجام نمی‌شود."],
+            ["برای دیدن منو باید برنامه نصب کنم؟", "خیر. با اسکن کد QR یا باز کردن لینک منو، محصولات را در مرورگر می‌بینید."],
+            ["قیمت و موجودی را از کجا تغییر بدهم؟", "در پنل فروشنده، بخش محصولات را باز کنید. برای تغییر منوی واقعی باید وارد حساب فروشنده شوید و به سرور متصل باشید."],
+            ["اگر محصولی تمام شد چه کنم؟", "وضعیت محصول را در پنل به ناموجود تغییر دهید تا مشتری نتواند آن را سفارش دهد."],
+            ["هزینهٔ ارسال چطور مشخص می‌شود؟", "روش‌های تحویل به فروشگاه بستگی دارند. پیش از ثبت سفارش، روش تحویل و هزینه را در صفحهٔ تسویه بررسی کنید."],
+            ["می‌توانم فقط منوی دیجیتال داشته باشم؟", "بله. اشتراک منو شامل لینک و کد QR است و به عضویت در باشگاه نیاز ندارد."],
+          ].map(([question, answer]) => (
+            <details key={question}>
+              <summary>{question}<Ic n="chevD" /></summary>
+              <p>{answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
 
       <aside className="qa13-demo-bar container">
         <span>نمونهٔ محلی؛ پرداخت و واریز واقعی ندارد.</span>
