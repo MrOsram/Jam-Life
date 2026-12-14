@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./visual-audit.css";
 import "./responsive.css";
 import { AuthProvider } from "@/lib/auth";
 import { JamProvider } from "@/lib/state";
