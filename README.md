@@ -44,7 +44,7 @@ The seven building families and ruin artwork in `frontend/public/jamplay/buildin
 
 The embedded game runs in an opaque-origin script-only sandbox. Its parent handles only the three allowlisted, size/type-checked local game-record keys. The iframe cannot directly read parent localStorage or its DOM; this limits one exposure path but is not a comprehensive security review. Records remain untrusted and cannot authorize financial credit. The game fonts are embedded from the project's self-hosted Vazirmatn files so they load inside the sandbox. Browser storage may be unavailable; in that case records only survive in memory.
 
-Current evidence and limitations: `visual-qa/wallet/VERIFICATION.md`. Earlier reports in `visual-qa/` describe historical states and are not release certification. The locked Next PostCSS dependency is overridden to the already-present 8.5.32; after the change `npm audit --omit=dev` reported zero, while the full audit still reports six moderate development-chain findings. No new package names were added. See the latest verification report before deployment.
+Current evidence and limitations: `visual-qa/wallet/VERIFICATION.md`. Earlier reports in `visual-qa/` describe historical states and are not release certification. The locked Next PostCSS dependency is overridden to the already-present 8.5.32. On 2026-12-14, both `npm audit` and `npm audit --omit=dev` reported zero vulnerabilities. This is a point-in-time JavaScript dependency check, not a security certification; see `OWNER-DECISIONS.md` for the Python audit-tool limitation and rerun audits before release.
 
 ## CI documentation inconsistency
 

@@ -69,12 +69,6 @@ function clock(seconds: number): string {
   return `${faDigits(Math.floor(safe / 60))}:${faDigits(String(safe % 60).padStart(2, "0"))}`;
 }
 
-function clockFromDate(value: string | null, offset = 0): string {
-  if (!value) return "—";
-  const remaining = (new Date(value).getTime() - Date.now()) / 1000 - offset;
-  return clock(remaining);
-}
-
 type Screen =
   | "lobby"
   | "missions"
@@ -642,19 +636,6 @@ export default function ServerPlay({onGuest}: {onGuest: () => void}) {
     },
     [applyPhase2Profile, describeError, showToast],
   );
-
-  const refreshSocial = useCallback(async () => {
-    try {
-      const [friendsData, leaderboardData] = await Promise.all([
-        apiFetch<FriendsPayload>("/games/friends/"),
-        apiFetch<LeaderboardPayload>("/games/leaderboard/"),
-      ]);
-      setFriends(friendsData);
-      setLeaderboard(leaderboardData);
-    } catch (cause) {
-      showToast(describeError(cause), "warn");
-    }
-  }, [describeError, showToast]);
 
   const searchFriends = useCallback(
     async (query: string) => {
