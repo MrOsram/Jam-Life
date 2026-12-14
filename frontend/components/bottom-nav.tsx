@@ -7,6 +7,8 @@ import { fa } from "@/lib/format";
 import { useActiveOrderCount } from "@/lib/active-orders";
 import Ic from "./icons";
 
+/* The mobile bottom bar: five peer destinations, one of which carries a badge.
+   Cart lives in the header, so the bar keeps search/orders/play/profile. */
 export default function BottomNav() {
   const pathname = usePathname() ?? "/";
   const activeOrders = useActiveOrderCount();
@@ -14,35 +16,43 @@ export default function BottomNav() {
   const isActive = (href: string, exact?: boolean) => {
     if (exact) return pathname === "/";
     if (href === "/orders") return pathname.startsWith("/orders") || pathname.startsWith("/order/");
+    if (href === "/profile") return pathname.startsWith("/profile") || pathname.startsWith("/login");
     return pathname.startsWith(href);
   };
+
+  const itemProps = (href: string, exact?: boolean) => ({
+    className: isActive(href, exact) ? "on" : "",
+    "aria-current": (isActive(href, exact) ? "page" : undefined) as "page" | undefined,
+  });
 
   return (
     <nav className="app-bottom-nav" id="bnav" aria-label="ناوبری اصلی">
       <div className="app-bottom-nav-in">
-        <Link href="/" className={isActive("/", true) ? "on" : ""} aria-current={pathname === "/" ? "page" : undefined}>
+        <Link href="/" {...itemProps("/", true)}>
           <span className="app-nav-ic"><Ic n="home" /></span>
-          <span>خانه</span>
+          <span className="app-nav-label">خانه</span>
         </Link>
 
-        <Link href="/search" className={isActive("/search") ? "on" : ""} aria-current={isActive("/search") ? "page" : undefined}>
+        <Link href="/search" {...itemProps("/search")}>
           <span className="app-nav-ic"><Ic n="search" /></span>
-          <span>جست‌وجو</span>
+          <span className="app-nav-label">جست‌وجو</span>
         </Link>
 
-        <Link href="/orders" className={isActive("/orders") ? "on" : ""} aria-current={isActive("/orders") ? "page" : undefined}>
+        <Link href="/orders" {...itemProps("/orders")}>
           <span className="app-nav-ic">
             <Ic n="list" />
-            {activeOrders > 0 ? <span className="app-count app-nav-badge" aria-label={`${fa(activeOrders)} سفارش فعال`}>{fa(activeOrders)}</span> : null}
+            {activeOrders > 0 ? (
+              <span className="app-count app-nav-badge" aria-label={`${fa(activeOrders)} سفارش فعال`}>{fa(activeOrders)}</span>
+            ) : null}
           </span>
-          <span>سفارش‌ها</span>
+          <span className="app-nav-label">سفارش‌ها</span>
         </Link>
 
         <PlayLink mobile />
 
-        <Link href="/profile" className={isActive("/profile") ? "on" : ""} aria-current={isActive("/profile") ? "page" : undefined}>
+        <Link href="/profile" {...itemProps("/profile")}>
           <span className="app-nav-ic"><Ic n="user" /></span>
-          <span>پروفایل</span>
+          <span className="app-nav-label">پروفایل</span>
         </Link>
       </div>
     </nav>
