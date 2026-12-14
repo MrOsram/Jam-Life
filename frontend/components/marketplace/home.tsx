@@ -3,9 +3,10 @@
 /* Marketplace homepage. Modules are ordered for a returning customer:
    active order → categories → promotions → reorder → store rails. */
 
+import {leagueProgress} from "@/lib/journey";
 import Link from "next/link";
-import { Gamepad2, ChevronLeft } from "lucide-react";
-import { useMemo } from "react";
+import { Gamepad2, Trophy, ChevronLeft } from "lucide-react";
+import { useEffect, useState, useMemo } from "react";
 import { CATS, STATUS, brandMonogram, openState, productById, store, storeImage, type Store } from "@/lib/data";
 import { fa, faD } from "@/lib/format";
 import { useJam } from "@/lib/state";
@@ -335,11 +336,28 @@ export function MarketplaceHome({ stores, demo }: { stores: Store[]; demo: boole
 }
 
 function JamPlayBanner() {
-  return <Link className="market-game" href="/play">
+  const [cups,setCups]=useState<number|null>(null);
+  useEffect(()=>{
+    function refresh(){
+      try {
+        const saved=JSON.parse(localStorage.getItem('isfahan.cityplay.v10')||'null');
+        setCups(Number.isSafeInteger(saved?.trophies) && saved.trophies>=0?saved.trophies:null);
+      } catch {setCups(null)}
+    }
+    refresh();
+    window.addEventListener('storage',refresh);
+    return ()=>window.removeEventListener('storage',refresh);
+  },[]);
+  const league=cups===null?null:leagueProgress(cups);
+  return <Link className="market-game" href="/play?from=%2F">
     <img src="/jamplay/art-th.webp" alt="" width="92" height="92" loading="lazy"/>
     <div><strong><Gamepad2 size={21}/> جم‌پلی</strong>
-      <span>پایگاه بساز و وارد آرنا شو</span>
+      <span>{cups===null?'پایگاه بساز و وارد آرنا شو':<><Trophy size={16}/> {fa(cups)} کاپ · لیگ {league?.name}</>}</span>
+      {league && <div className="league-meter">
+        <progress value={league.percent} max={100} aria-label="پیشرفت لیگ"/>
+        <small>{league.next ? `${fa(league.remaining)} کاپ تا ${league.next}` : 'بالاترین لیگ جم‌پلی'}</small>
+      </div>}
     </div>
-    <b>شروع بازی<ChevronLeft size={18}/></b>
+    <b>{cups===null?'شروع بازی':'ادامه بازی'}<ChevronLeft size={18}/></b>
   </Link>;
 }
