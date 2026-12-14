@@ -6,6 +6,7 @@ import { isDemoMode } from "@/lib/demo";
 import dynamic from "next/dynamic";
 import { useState } from 'react';
 import './bridge.css';
+import './header-polish.css';
 
 function LoadingGame() {
   return <p role="status" className="center">در حال بارگذاری بازی…</p>;
