@@ -2,6 +2,8 @@
 /* امروز — نمای روز فروشنده: فروش، تعداد سفارش، میانگین آماده‌سازی و وضعیت باز/بسته.
    اعداد از سفارش‌های واقعی سرور محاسبه می‌شوند. */
 
+import {businessDay} from "@/lib/journey";
+import {useNowMs} from "@/lib/clock";
 import Link from "next/link";
 import PanelShell, { PTop, usePanelSid } from "@/components/features/panel-page";
 import { STORES } from "@/lib/data";
@@ -10,12 +12,6 @@ import { fa, tomanT } from "@/lib/format";
 import Ic from "@/components/icons";
 
 const FAILED = ["rejected", "canceled", "refunded"];
-
-const sameDay = (iso: string) => {
-  const date = new Date(iso);
-  const now = new Date();
-  return date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth() && date.getDate() === now.getDate();
-};
 
 const minutesBetween = (from: string, to: string) =>
   Math.max(0, Math.round((new Date(to).getTime() - new Date(from).getTime()) / 60000));
@@ -39,7 +35,9 @@ function PanelOverviewInner() {
   const { orders, loading, error, refresh } = useSellerOrders(sid);
   const store = storeOf(sid) || STORES[0];
 
-  const todays = orders.filter((order) => sameDay(order.created_at));
+  const today = businessDay(new Date(useNowMs()));
+  const todays = orders.filter(order => businessDay(new Date(order.created_at)) === today);
+  const pending = orders.filter(order => order.status === "placed").length;
   const valid = todays.filter((order) => !FAILED.includes(order.status));
   const sales = valid.reduce((sum, order) => sum + order.total_toman, 0);
   const openOrders = orders.filter((order) => ["placed", "accepted", "preparing", "ready", "sent"].includes(order.status));
@@ -68,15 +66,19 @@ function PanelOverviewInner() {
 
       {error ? <p className="c7-error" role="alert">{error}</p> : null}
 
+      {!loading && !error && pending > 0 && <Link href="/panel/orders" className="pending-orders">
+        <Ic n="clock"/><strong>{fa(pending)} سفارش منتظر بررسی</strong><span>بررسی سفارش‌ها</span><Ic n="chevL"/>
+      </Link>}
       <div className="pnl-today" aria-busy={loading}>
         <section className="card pad pnl-sales" aria-labelledby="pnl-sales-title">
-          <h2 id="pnl-sales-title">فروش امروز</h2>
+          <h2 id="pnl-sales-title">ارزش سفارش‌های امروز</h2>
           <strong className="tnum" aria-live="polite">
             {loading ? "…" : todays.length ? tomanT(sales) : "—"}
           </strong>
+          {!loading && valid.length > 0 && <p>میانگین هر سفارش: {tomanT(Math.round(sales/valid.length))}</p>}
           <p className="hint">
             {!loading && !todays.length
-              ? "امروز هنوز سفارشی ثبت نشده است؛ صفر یعنی سفارش ثبت‌شدهٔ بدون مبلغ نیست."
+              ? "امروز هنوز سفارشی ثبت نشده است."
               : "جمع سفارش‌های ثبت‌شدهٔ امروز، بدون سفارش‌های ردشده، لغوشده و مرجوع. پرداخت نقدی هنگام تحویل تأیید نهایی نشده است."}
           </p>
         </section>

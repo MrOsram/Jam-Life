@@ -2,6 +2,7 @@
 /* ورود/ثبت‌نام با کد یک‌بارمصرف — از همان API احراز هویت موجود. */
 
 import { useEffect, useState } from "react";
+import { internalPath } from "@/lib/journey";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
@@ -20,7 +21,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get("next") || "/panel";
-    setNext(requested.startsWith("/") && !requested.startsWith("//") ? requested : "/panel");
+    setNext(internalPath(requested));
   }, []);
 
   useEffect(() => {

@@ -1,4 +1,5 @@
 "use client";
+import {internalPath} from "@/lib/journey";
 import Link from 'next/link';
 import {useEffect,useRef,useState} from 'react';
 import {Gamepad2,Store,ShoppingBag,ChevronRight,ChevronLeft,Package,Search,X,Undo2} from 'lucide-react';
@@ -8,11 +9,11 @@ import {fa} from '@/lib/format';
 
 export default function MarketBridge({onClassic}:{onClassic:()=>void}){
   const dialog=useRef<HTMLDialogElement>(null);
-  const {cartCount,cartTotal}=useJam();
+  const {favs,cartCount,cartTotal}=useJam();
   const [bag,setBag]=useState(false);
   const [from,setFrom]=useState('');
   useEffect(()=>{
-    const path=new URLSearchParams(location.search).get('from');
+    const path=internalPath(new URLSearchParams(location.search).get('from'),'');
     if(path && /^\/(store|search|orders?|cart|club|profile|checkout)([/?#]|$)/.test(path))setFrom(path);
   },[]);
   return <>
@@ -32,6 +33,7 @@ export default function MarketBridge({onClassic}:{onClassic:()=>void}){
         <Link href="/"><Store/>خانهٔ بازار<ChevronLeft/></Link>
         <Link href="/cart"><ShoppingBag/>سبد خرید · {fa(cartCount)} کالا<ChevronLeft/></Link>
         <Link href="/orders"><Package/>پیگیری سفارش‌ها<ChevronLeft/></Link>
+        {favs.length>0 && <Link href="/search?f=saved"><Store/>فروشگاه‌های محبوب من<ChevronLeft/></Link>}
         <Link href="/search"><Search/>جست‌وجوی فروشگاه‌ها<ChevronLeft/></Link>
         </>}
         <button className="stay" onClick={()=>dialog.current?.close()}>ادامهٔ بازی</button>
