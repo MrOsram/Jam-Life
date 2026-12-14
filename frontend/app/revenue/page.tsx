@@ -35,14 +35,18 @@ function RevenueCenter() {
   const [adForm, setAdForm] = useState({ title: "نمایش ویژه در خانه", budget: "500000", days: "7", placement: "home" });
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    if (!config) return;
-    setMonthly(String(config.monthly_fee_toman));
-  }, [config]);
+  const monthlyFee = config?.monthly_fee_toman;
 
   useEffect(() => {
-    if (data) setArea(data.launch.area);
-  }, [data?.launch.area]);
+    if (monthlyFee === undefined) return;
+    setMonthly(String(monthlyFee));
+  }, [monthlyFee]);
+
+  const launchArea = data?.launch.area;
+
+  useEffect(() => {
+    if (launchArea !== undefined) setArea(launchArea);
+  }, [launchArea]);
 
   const summary = data?.summary;
   const invoices = data?.invoices || [];

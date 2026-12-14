@@ -69,12 +69,6 @@ function clock(seconds: number): string {
   return `${faDigits(Math.floor(safe / 60))}:${faDigits(String(safe % 60).padStart(2, "0"))}`;
 }
 
-function clockFromDate(value: string | null, offset = 0): string {
-  if (!value) return "—";
-  const remaining = (new Date(value).getTime() - Date.now()) / 1000 - offset;
-  return clock(remaining);
-}
-
 type Screen =
   | "lobby"
   | "missions"
@@ -125,7 +119,7 @@ function mergeProfile(base: Profile, patch: Partial<Profile>): Profile {
   return { ...base, ...patch };
 }
 
-export default function ServerPlay({onGuest}: {onGuest: () => void}) {
+export default function ServerPlay() {
   const { ready, user } = useAuth();
   /* JamPlay follows the marketplace theme. It used to be pinned to light, so the
      game stayed bright inside a dark app. */
@@ -643,19 +637,6 @@ export default function ServerPlay({onGuest}: {onGuest: () => void}) {
     [applyPhase2Profile, describeError, showToast],
   );
 
-  const refreshSocial = useCallback(async () => {
-    try {
-      const [friendsData, leaderboardData] = await Promise.all([
-        apiFetch<FriendsPayload>("/games/friends/"),
-        apiFetch<LeaderboardPayload>("/games/leaderboard/"),
-      ]);
-      setFriends(friendsData);
-      setLeaderboard(leaderboardData);
-    } catch (cause) {
-      showToast(describeError(cause), "warn");
-    }
-  }, [describeError, showToast]);
-
   const searchFriends = useCallback(
     async (query: string) => {
       setSearchLoading(true);
@@ -811,7 +792,6 @@ export default function ServerPlay({onGuest}: {onGuest: () => void}) {
           <div className="card center">
             <h1 style={{ fontSize: "1.6rem" }}>جم‌پلی</h1>
             <p className="muted">برای دسته‌بندی کارت‌ها و نبردهای آنلاین وارد شو. چوب‌شکن بدون ورود هم در دسترس است.</p>
-            <button type="button" className="btn" onClick={onGuest}>بازی محلی بدون ورود</button>
             <Link href="/play/chub-shekan" className="btn blue" style={{ marginTop: 12, marginInlineEnd: 8 }}>بازی چوب‌شکن</Link>
             <Link href="/login" className="btn btn-primary" style={{ marginTop: 12 }}>
               ورود به جم لایف

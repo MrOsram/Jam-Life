@@ -4,7 +4,7 @@
    filtering pipeline; the only network request is the production catalog, and
    stale responses are ignored. */
 
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {useJam} from "@/lib/state";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -109,23 +109,23 @@ function SearchScreen() {
   const [debounced, setDebounced] = useState(norm(initialQ));
   const [recent,setRecent] = useState<string[]>([]);
   const box = useRef<HTMLDivElement>(null);
-  function saveRecent(list:string[]) {
+  const saveRecent = useCallback((list:string[]) => {
     setRecent(list);
     try {
       if(list.length) localStorage.setItem(RECENT_KEY,JSON.stringify(list));
       else localStorage.removeItem(RECENT_KEY);
     } catch { /* History is optional. */ }
-  }
-  function remember(value:string) {
+  }, []);
+  const remember = useCallback((value:string) => {
     const q=value.trim().slice(0,120);
     if(q) saveRecent([q,...readRecent().filter(item=>norm(item)!==norm(q))].slice(0,6));
-  }
+  }, [saveRecent]);
   useEffect(()=>{
     if(initialQ) remember(initialQ); else setRecent(readRecent());
     const outside=(e:PointerEvent)=>{if(!box.current?.contains(e.target as Node))setSuggestOpen(false)};
     document.addEventListener('pointerdown',outside);
     return ()=>document.removeEventListener('pointerdown',outside);
-  },[initialQ]);
+  },[initialQ,remember]);
   const [filters, setFilters] = useState<Filters>({
     saved: initialF.includes("saved"),
     open: initialF.includes("open"),
