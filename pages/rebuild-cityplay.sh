@@ -13,6 +13,7 @@ sed -i '/^initAutoUpdate(/d' src/features/{chop/game,admin/panel}.js
 sed -i "127c const TABS=[['battle','بازی','swords'],['base','پایگاه','castle']];" src/app/main.js
 sed -i "163i\\ if(['home','city','club'].includes(tab)){tab='battle';sub=null}" src/app/main.js
 sed -i '/\.nav-items{/s/repeat(5,/repeat(2,/' src/styles/{01-shell-controls,08-responsive-overrides}.css
+python3 "$root/pages/brand-game.py"
 SITE_URL=https://mrosram.github.io/Jam-Life/cityplay/ npm run build
 rm dist/{sw.js,sitemap.xml,robots.txt}
 rm -rf "$root/frontend/public/cityplay"
