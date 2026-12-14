@@ -128,8 +128,18 @@ function mergeProfile(base: Profile, patch: Partial<Profile>): Profile {
 }
 
 export default function PlayPage() {
-  const [guest, setGuest] = useState(false);
-  return isDemoMode() || guest ? <LocalPlay /> : <ServerPlay onGuest={() => setGuest(true)} />;
+  const [classic, setClassic] = useState(false);
+  if (classic) return isDemoMode() ? <LocalPlay /> : <ServerPlay onGuest={() => setClassic(false)} />;
+  return (
+    <section className="local-play">
+      <nav className="jp-top" aria-label="جم‌پلی">
+        <Link href="/">بازار جم</Link>
+        <strong>جم‌پلی</strong>
+        <button type="button" onClick={() => setClassic(true)}>{isDemoMode() ? "نسخهٔ قبلی" : "بازی آنلاین"}</button>
+      </nav>
+      <iframe title="بازی اصفهان" src="/cityplay/index.html" allowFullScreen />
+    </section>
+  );
 }
 
 function ServerPlay({onGuest}: {onGuest: () => void}) {
