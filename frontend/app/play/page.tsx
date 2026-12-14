@@ -1,12 +1,14 @@
 "use client";
 
-import { buildId as cityPlayVersion } from "../../public/cityplay/version.json";
+import cityPlayManifest from "../../public/cityplay/version.json";
 import MarketBridge from "./MarketBridge";
 import { isDemoMode } from "@/lib/demo";
 import dynamic from "next/dynamic";
 import { useState } from 'react';
 import './bridge.css';
 import './header-polish.css';
+
+const cityPlayVersion = cityPlayManifest.buildId;
 
 function LoadingGame() {
   return <p role="status" className="center">در حال بارگذاری بازی…</p>;
