@@ -3887,3 +3887,30 @@ body:has(.app-bottom-nav) .toasts{bottom:calc(var(--bottom-nav-h-safe) + var(--s
 /* 16 · Anchor targets clear the sticky header on every page without
        overriding the per-component scroll-margin rules that already exist. */
 html{scroll-padding-top:calc(var(--header-h) + var(--space-4))}
+
+
+/* OCD pass 3 · Touch devices do not have a real hover state. Prevent the
+   first tap from leaving product imagery in a permanently enlarged state. */
+@media (hover:none), (pointer:coarse){
+  .service-card:hover .service-photo>img,
+  .store-card:hover .cover>.media-photo,
+  .life-retail-photo:hover img,
+  .everyday-card:hover>img,
+  .app-logo:hover .app-logo-mark{
+    transform:none;
+  }
+}
+
+/* Stable media primitives stop broken/late-loaded content from painting over
+   card edges while respecting explicitly positioned artwork. */
+img,video{max-width:100%}
+button,select,input,textarea{color:inherit}
+
+/* Mobile browser viewport changes (address-bar collapse and keyboard) should
+   not leave fixed overlays taller than the visible screen. */
+@supports (height:100svh){
+  .sheet,.modal{max-height:min(92svh,calc(100svh - 24px));}
+}
+@media (max-width:760px){
+  :is(.sheet,.modal){overscroll-behavior:contain;}
+}
