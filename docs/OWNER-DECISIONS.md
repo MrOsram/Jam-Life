@@ -23,7 +23,7 @@ The public header includes `/subscriptions`. Seller navigation contains “اش�
 
 ## Security and release decisions
 
-The full npm audit still reports six moderate findings in the development-only `@typescript-eslint`/`minimatch` chain. The currently available patched chain adds a new transitive package, which conflicts with the no-new-dependencies constraint; approve that dependency change or an alternative supported toolchain before applying it. The production-only audit is clean as of the recorded run, not a guarantee of security.
+A fresh `npm audit` and `npm audit --omit=dev` both reported zero vulnerabilities on 2026-12-14. This is a point-in-time lockfile audit, not a guarantee of security; rerun it before releases. Python dependency audit tooling was not available in the current environment, so no new Python audit result is claimed here.
 
 JWT storage/revocation and TLS/proxy/HSTS deployment configuration are security-sensitive and remain subject to the decisions above. Do not expose a deployment without reviewing actual production settings, secrets, provider configuration, application security, and concurrency.
 

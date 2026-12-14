@@ -1,6 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Keep Next's tracing root on this app despite the separate repository-level lockfile.
+  outputFileTracingRoot: process.cwd(),
   // Django's URLconf requires a trailing slash. Let rewrite destinations add
   // it instead of letting Next 308-redirect the browser before the proxy runs.
   skipTrailingSlashRedirect: true,

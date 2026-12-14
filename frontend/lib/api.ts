@@ -122,21 +122,32 @@ export async function apiFetch<T = unknown>(path: string, options: RequestOption
 
   if (res.status === 204) return undefined as T;
 
-  const text = await res.text();
+  const isJson = /(?:application|text)\/(?:[a-z0-9.+-]*\+)?json\b/i.test(res.headers.get("content-type") || "");
   let data: unknown = null;
-  try {
-    data = text ? JSON.parse(text) : null;
-  } catch {
-    data = text;
+  if (isJson) {
+    try {
+      data = await res.json();
+    } catch {
+      // An invalid JSON error response should fall through to the safe status message.
+    }
+  } else if (res.ok) {
+    // Successful non-JSON responses are kept compatible for existing callers.
+    const text = await res.text();
+    try {
+      data = text ? JSON.parse(text) : null;
+    } catch {
+      data = text;
+    }
   }
 
   if (!res.ok) {
-    const payload = data as { detail?: string; code?: string } | null;
+    const payload = data && typeof data === "object" ? (data as { detail?: unknown; code?: unknown }) : null;
+    const detail = typeof payload?.detail === "string" ? payload.detail.slice(0, 500) : "";
+    const code = typeof payload?.code === "string" ? payload.code : undefined;
     const message =
-      payload?.detail ||
-      (typeof data === "string" ? data : "") ||
+      detail ||
       (res.status === 401 ? "نشست شما منقضی شده است؛ دوباره وارد شوید." : "درخواست به سرور ناموفق بود.");
-    throw new ApiError(message, res.status, payload?.code, data);
+    throw new ApiError(message, res.status, code, data);
   }
   return data as T;
 }

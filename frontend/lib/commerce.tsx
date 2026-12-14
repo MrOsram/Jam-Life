@@ -248,6 +248,7 @@ export function CommerceProvider({ children }: { children: React.ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [sid, setSidState] = useState<number | null>(null);
 
+  const userId = user?.id;
   const load = useCallback(async () => {
     if (!isAuthenticated) {
       setBusinesses([]);
@@ -272,12 +273,12 @@ export function CommerceProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setLoading(false);
     }
-  }, [isAuthenticated, user?.id]);
+  }, [isAuthenticated]);
 
   useEffect(() => {
     if (!authReady) return;
     load();
-  }, [authReady, load]);
+  }, [authReady, load, userId]);
 
   const setSid = useCallback((id: number) => {
     setSidState(id);
