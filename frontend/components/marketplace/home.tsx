@@ -243,15 +243,6 @@ function Promotions({ stores }: { stores: Store[] }) {
       tone: "warm",
     },
     {
-      key: "play",
-      href: "/play",
-      icon: "spark",
-      overline: "جم‌پلی",
-      title: "بین خریدها، یک دست بازی کن",
-      body: "آرنا، محاصره و چوب‌شکن در جم‌پلی",
-      tone: "brand",
-    },
-    {
       key: "club",
       href: "/club",
       icon: "store",
@@ -307,16 +298,15 @@ export function MarketplaceHome({ stores, demo }: { stores: Store[]; demo: boole
     <div className="container m-home">
       <ActiveOrderCard />
       <CategoryGrid />
+      <JamPlayBanner />
       <Promotions stores={stores} />
       {demo ? <ReorderSection /> : null}
 
-      {rails.map((rail, i) => (
+      {rails.map((rail) => (
         <div key={rail.title}>
           <StoreRail title={rail.title} href={rail.href} stores={rail.stores} />
-          {i === 1 && rails.length > 2 ? <JamPlayBanner /> : null}
         </div>
       ))}
-      {rails.length <= 2 ? <JamPlayBanner /> : null}
 
       {!demo ? (
         <p className="m-home-note">
