@@ -1,7 +1,8 @@
 "use client";
 import {useState,useEffect,Suspense,ReactNode} from 'react';
 import {API_BASE,apiFetch,readSession} from './api';
-declare global { interface Window {jamOnline?:boolean} }
+import type {ApiPublicStore} from "./public-menu";
+declare global { interface Window {jamOnline?:boolean; jamCatalog?:{rows:ApiPublicStore[];time:number}} }
 export default function Gate({children}:{children:ReactNode}){
  const [ready,set]=useState(false);
  useEffect(()=>{
@@ -13,7 +14,9 @@ export default function Gate({children}:{children:ReactNode}){
      try{
        if(process.env.NEXT_PUBLIC_API_BASE){
          const res=await fetch(API_BASE+'/commerce/public/stores/',{cache:'no-store',signal:AbortSignal.timeout(4500)});
-         online=res.ok && Array.isArray((await res.json()).results);
+         const rows=res.ok ? (await res.json()).results : null;
+         online=Array.isArray(rows);
+         if(active && online) window.jamCatalog={rows,time:Date.now()};
        }
      }catch{}finally{busy=false}
      if(!active)return;

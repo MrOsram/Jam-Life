@@ -147,30 +147,37 @@ function SearchScreen() {
     [demo, rows],
   );
 
-  const matches = (s: Store, q: string) => {
-    if (!q) return true;
-    const category=CATS.find(c=>c.id===s.cat);
-    const hay = [category?.name,category?.sub,s.name, s.tagline, s.desc, s.sections.join(" "), s.products.map((p) => `${p.name} ${p.desc || ""}`).join(" ")].join(" ");
-    const text=norm(hay);
-    return q.split(" ").every(word=>text.includes(word));
-  };
-
+  // Normalization and catalog scans belong to the data, not each keystroke.
+  const index = useMemo(() => stores.map(store => {
+    const category = CATS.find(c => c.id === store.cat);
+    const products = store.products.map(p => ({p, text: norm(`${p.name} ${p.desc} ${p.sec}`)}));
+    return {
+      store, products, name: norm(store.name),
+      summary: norm(`${store.name} ${store.tagline} ${store.sections.join(" ")}`),
+      text: norm([category?.name, category?.sub, store.name, store.tagline, store.desc,
+        ...store.sections, ...store.products.map(p => `${p.name} ${p.desc || ""}`)].join(" ")),
+      discounted: store.discount > 0 || store.products.some(p => discPct(p) > 0),
+      fee: deliveryFee(store),
+    };
+  }), [stores]);
+  const byStore = useMemo(() => new Map(index.map(row => [row.store, row])), [index]);
+  const open = useMemo(() => new Set(stores.filter(s => openState(s, now).open)), [stores, now]);
   const filtered = useMemo(() => {
-    const list = stores.filter((s) => {
-      if (filters.cat !== "all" && s.cat !== filters.cat) return false;
-      if (filters.open && !openState(s, now).open) return false;
-      if (filters.discount && !(s.discount > 0 || s.products.some((p) => discPct(p) > 0))) return false;
-      if (filters.free && !(s.delivery && deliveryFee(s) === 0)) return false;
-      return matches(s, debounced);
-    });
+    const words = debounced.split(" ").filter(Boolean);
+    const list = index.filter(({store, text, discounted, fee}) =>
+      (filters.cat === "all" || store.cat === filters.cat) &&
+      (!filters.open || open.has(store)) && (!filters.discount || discounted) &&
+      (!filters.free || (store.delivery && fee === 0)) && words.every(word => text.includes(word))
+    ).map(row => row.store);
     const sorters: Record<SortKey, (a: Store, b: Store) => number> = {
-      best: (a, b) => Number(norm(b.name).startsWith(debounced))-Number(norm(a.name).startsWith(debounced)) || Number(openState(b, now).open) - Number(openState(a, now).open) || b.rating - a.rating || a.km - b.km,
+      best: (a, b) => Number(byStore.get(b)!.name.startsWith(debounced)) - Number(byStore.get(a)!.name.startsWith(debounced)) ||
+        Number(open.has(b)) - Number(open.has(a)) || b.rating - a.rating || a.km - b.km,
       rate: (a, b) => b.rating - a.rating,
       near: (a, b) => a.km - b.km,
-      fee: (a, b) => deliveryFee(a) - deliveryFee(b),
+      fee: (a, b) => byStore.get(a)!.fee - byStore.get(b)!.fee,
     };
-    return [...list].sort(sorters[sort]);
-  }, [stores, filters, debounced, sort, now]);
+    return list.sort(sorters[sort]);
+  }, [index, byStore, filters, debounced, sort, open]);
 
   const suggestions = useMemo(() => {
     if (!debounced) return { stores: [], products: [], cats: [] };
@@ -178,19 +185,19 @@ function SearchScreen() {
     const productRows: { p: Product; s: Store }[] = [];
     if (demo) {
       for (const s of filtered) {
-        for (const p of s.products) {
-          if (norm(`${p.name} ${p.desc} ${p.sec}`).includes(debounced)) productRows.push({ p, s });
+        for (const {p, text} of byStore.get(s)!.products) {
+          if (text.includes(debounced)) productRows.push({ p, s });
           if (productRows.length >= 6) break;
         }
         if (productRows.length >= 6) break;
       }
     }
     return {
-      stores: filtered.filter((s) => norm(`${s.name} ${s.tagline} ${s.sections.join(" ")}`).includes(debounced)).slice(0, 4),
+      stores: filtered.filter((s) => byStore.get(s)!.summary.includes(debounced)).slice(0, 4),
       products: productRows.slice(0, 5),
       cats: catRows.slice(0, 4),
     };
-  }, [debounced, filtered, demo]);
+  }, [debounced, filtered, demo, byStore]);
 
   const filterCount = activeFilterCount(filters);
   const clear = () => {
