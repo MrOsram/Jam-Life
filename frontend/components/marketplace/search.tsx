@@ -18,7 +18,7 @@ import {
   type Product,
   type Store,
 } from "@/lib/data";
-import { fa, norm } from "@/lib/format";
+import { fa, norm, tomanT } from "@/lib/format";
 import { isDemoMode } from "@/lib/demo";
 import { apiFetch } from "@/lib/api";
 import { apiStoreToStore, type ApiPublicStore } from "@/lib/public-menu";
@@ -85,12 +85,22 @@ function readRecent(): string[] {
   }
 }
 
+function ProductHit({p,s,term}:{p:Product;s:Store;term:string}) {
+  const href=storeHref(s);
+  return <Link href={`${href}${href.includes("?")?"&":"?"}p=${encodeURIComponent(p.id)}`} className="m-suggest-row product-hit">
+    <span className="m-suggest-ic"><Ic n="pkg" c="sm"/></span>
+    <span className="grow"><Highlight text={p.name} query={term}/><small>{s.name} · {p.sec}</small></span>
+    <b>{p.available ? tomanT(p.price) : "ناموجود"}</b>
+    <Ic n="chevL" c="sm"/>
+  </Link>;
+}
+
 function SearchScreen() {
   const {favs}=useJam();
   const params = useSearchParams();
   const now = useStoreClock();
   const demo = isDemoMode();
-  const initialQ = params.get("q") || "";
+  const initialQ = (params.get("q") || "").slice(0,120);
   const initialF = (params.get("f") || "").split(",").filter(Boolean);
   const initialCat = CATS.find(c=>c.id===params.get("cat"))?.id || "all";
   const initialSort = (params.get("sort") as SortKey) || "best";
@@ -99,12 +109,16 @@ function SearchScreen() {
   const [debounced, setDebounced] = useState(norm(initialQ));
   const [recent,setRecent] = useState<string[]>([]);
   const box = useRef<HTMLDivElement>(null);
+  function saveRecent(list:string[]) {
+    setRecent(list);
+    try {
+      if(list.length) localStorage.setItem(RECENT_KEY,JSON.stringify(list));
+      else localStorage.removeItem(RECENT_KEY);
+    } catch { /* History is optional. */ }
+  }
   function remember(value:string) {
     const q=value.trim().slice(0,120);
-    if(!q)return;
-    const list=[q,...readRecent().filter(item=>norm(item)!==norm(q))].slice(0,6);
-    setRecent(list);
-    try {localStorage.setItem(RECENT_KEY,JSON.stringify(list))} catch {}
+    if(q) saveRecent([q,...readRecent().filter(item=>norm(item)!==norm(q))].slice(0,6));
   }
   useEffect(()=>{
     if(initialQ) remember(initialQ); else setRecent(readRecent());
@@ -196,20 +210,21 @@ function SearchScreen() {
 
   const suggestions = useMemo(() => {
     if (!debounced) return { stores: [], products: [], cats: [] };
+    const words=debounced.split(" ");
     const catRows = CATS.filter((c) => norm(c.name).includes(debounced) || norm(c.sub).includes(debounced));
     const productRows: { p: Product; s: Store }[] = [];
     if (demo) {
       for (const s of filtered) {
         for (const {p, text} of byStore.get(s)!.products) {
-          if (text.includes(debounced)) productRows.push({ p, s });
-          if (productRows.length >= 6) break;
+          if (words.every(word=>text.includes(word))) productRows.push({ p, s });
+
         }
-        if (productRows.length >= 6) break;
+
       }
     }
     return {
       stores: filtered.filter((s) => byStore.get(s)!.summary.includes(debounced)).slice(0, 4),
-      products: productRows.slice(0, 5),
+      products: productRows.sort((a,b)=>Number(b.p.available)-Number(a.p.available)),
       cats: catRows.slice(0, 4),
     };
   }, [debounced, filtered, demo, byStore]);
@@ -284,12 +299,8 @@ function SearchScreen() {
             {suggestions.products.length ? (
               <div className="m-suggest-group">
                 <h3>محصولات</h3>
-                {suggestions.products.map(({ p, s }) => (
-                  <Link key={`${s.id}-${p.id}`} href={`${storeHref(s)}${storeHref(s).includes("?")?"&":"?"}p=${encodeURIComponent(p.id)}`} className="m-suggest-row">
-                    <span className="m-suggest-ic"><Ic n="pkg" c="sm" /></span>
-                    <span className="grow"><Highlight text={p.name} query={term} /><small>{s.name} · {p.sec}</small></span>
-                    <Ic n="chevL" c="sm" />
-                  </Link>
+                {suggestions.products.slice(0,5).map(({p,s}) => (
+                  <ProductHit key={`${s.id}-${p.id}`} p={p} s={s} term={term}/>
                 ))}
               </div>
             ) : null}
@@ -318,8 +329,11 @@ function SearchScreen() {
       {!term.trim() && <section className="discover" aria-label="کشف فروشگاه‌ها">
         {recent.length>0 && <div className="recent-row">
           <strong>جست‌وجوهای اخیر</strong>
-          <button type="button" onClick={()=>{setRecent([]);try{localStorage.removeItem(RECENT_KEY)}catch{}}}>پاک کردن</button>
-          <div>{recent.map(q=><button className="chip" type="button" key={q} onClick={()=>{setTerm(q);setDebounced(norm(q));remember(q);setSuggestOpen(false)}}><Ic n="clock" c="sm"/>{q}</button>)}</div>
+          <button type="button" onClick={()=>saveRecent([])}>پاک کردن همه</button>
+          <div>{recent.map(q=><span className="recent-item" key={q}>
+            <button type="button" onClick={()=>{setTerm(q);setDebounced(norm(q));remember(q);setSuggestOpen(false)}}><Ic n="clock" c="sm"/><span>{q}</span></button>
+            <button type="button" aria-label={`حذف ${q} از تاریخچه`} onClick={()=>saveRecent(recent.filter(item=>item!==q))}><Ic n="x" c="sm"/></button>
+          </span>)}</div>
         </div>}
         <div className="discover-grid">
           {[{id:'all',name:'همه',icon:'grid'},...CATS].map(c=><button key={c.id} type="button" aria-pressed={filters.cat===c.id} onClick={()=>setFilters(f=>({...f,cat:c.id}))}>
@@ -374,6 +388,14 @@ function SearchScreen() {
         <div aria-busy="true">{Array.from({ length: 5 }).map((_, i) => <div className="skeleton-block" style={{ height: 96, marginBottom: 12 }} key={i} />)}</div>
       ) : filtered.length ? (
         <div className="m-results" aria-live="polite">
+          {!showSuggest && suggestions.products.length>0 && <section className="product-matches" key={debounced}>
+            <h2>محصولات مرتبط · {fa(suggestions.products.length)}</h2>
+            {suggestions.products.slice(0,3).map(({s,p})=><ProductHit key={`${s.id}-${p.id}`} p={p} s={s} term={term}/>)}
+            {suggestions.products.length>3 && <details>
+              <summary><span>نمایش {fa(suggestions.products.length-3)} محصول دیگر</span><span>نمایش کمتر</span></summary>
+              {suggestions.products.slice(3).map(({s,p})=><ProductHit key={`${s.id}-${p.id}`} p={p} s={s} term={term}/>)}
+            </details>}
+          </section>}
           <div className="m-results-count"><b>{fa(filtered.length)}</b> فروشگاه</div>
           {filtered.map((s) => <CompactStoreCard key={s.id} s={s} />)}
         </div>
