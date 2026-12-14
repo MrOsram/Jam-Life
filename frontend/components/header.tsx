@@ -99,6 +99,7 @@ export default function Header() {
           </form>
 
           <div className="app-header-actions">
+            <div className="desktop-play"><PlayLink /></div>
             <Link href="/orders" className="app-icon-btn" aria-label="سفارش‌ها" title="سفارش‌ها">
               <Ic n="list" />
             </Link>
