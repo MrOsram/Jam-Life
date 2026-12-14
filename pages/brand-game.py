@@ -39,3 +39,23 @@ for p in [*Path('src').rglob('*.js'),*Path('src').glob('*.html'),Path('scripts/b
     s=p.read_text()
     if 'اصفهان' in s:
         p.write_text(s.replace('اصفهان — شهر قابل بازی','جم‌پلی').replace('اصفهان','جم‌پلی'))
+
+# Drop unreachable screens from the renderer graph so the bundler can prune them.
+p = Path('src/app/main.js')
+s = p.read_text()
+section('const RENDER={', '};', 'const RENDER={battle:renderBattle,base:renderBase,me:renderMe')
+s=s.replace("home:readyItems().length>0,city:questReady()>0,menu:false,",'')
+s=s.replace("if(TAB==='base'&&!activeCombat&&!BV.drag)","if(!document.hidden&&TAB==='base'&&!activeCombat&&!BV.drag)")
+section(' reviewPosts();\n if(TAB===\'home\'){', ' updateDots();}', ''' for(const root of [$(`#scr-${TAB}`),$('#layer')]){
+  if(!root)continue;
+  for(const el of $$('[data-timer]',root)){
+   const text=fmtDur((+el.dataset.timer-now())/1000);
+   if(el.textContent!==text)el.textContent=text;
+  }
+ }
+''')
+s=s.replace("setInterval(tick,1000);", "setInterval(tick,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});")
+p.write_text(s)
+# Keep the image format probe, but never preload the skipped welcome illustration.
+p=Path('src/index.html')
+p.write_text(p.read_text().replace('<!--@ONBOARD_PRELOAD@-->','onboarded=true;<!--@ONBOARD_PRELOAD@-->'))
