@@ -5,6 +5,7 @@
    stale responses are ignored. */
 
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import {useJam} from "@/lib/state";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -26,7 +27,7 @@ import Ic from "@/components/icons";
 import { CompactStoreCard } from "./store-card";
 
 type SortKey = "best" | "rate" | "near" | "fee";
-type Filters = { open: boolean; discount: boolean; free: boolean; cat: string };
+type Filters = { saved:boolean; open: boolean; discount: boolean; free: boolean; cat: string };
 
 const SORTS: { key: SortKey; label: string }[] = [
   { key: "best", label: "پیشنهاد جم" },
@@ -35,7 +36,7 @@ const SORTS: { key: SortKey; label: string }[] = [
   { key: "fee", label: "کمترین هزینه ارسال" },
 ];
 
-const EMPTY_FILTERS: Filters = { open: false, discount: false, free: false, cat: "all" };
+const EMPTY_FILTERS: Filters = { saved:false, open: false, discount: false, free: false, cat: "all" };
 
 function Highlight({ text, query }: { text: string; query: string }) {
   const tokens = query.trim().split(/\s+/).filter((t) => t.length > 1).slice(0, 4);
@@ -56,7 +57,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
 }
 
 function activeFilterCount(f: Filters) {
-  return Number(f.open) + Number(f.discount) + Number(f.free) + Number(f.cat !== "all");
+  return Number(f.saved) + Number(f.open) + Number(f.discount) + Number(f.free) + Number(f.cat !== "all");
 }
 
 function SearchSkeleton() {
@@ -85,6 +86,7 @@ function readRecent(): string[] {
 }
 
 function SearchScreen() {
+  const {favs}=useJam();
   const params = useSearchParams();
   const now = useStoreClock();
   const demo = isDemoMode();
@@ -111,6 +113,7 @@ function SearchScreen() {
     return ()=>document.removeEventListener('pointerdown',outside);
   },[initialQ]);
   const [filters, setFilters] = useState<Filters>({
+    saved: initialF.includes("saved"),
     open: initialF.includes("open"),
     discount: initialF.includes("discount"),
     free: initialF.includes("free"),
@@ -165,6 +168,7 @@ function SearchScreen() {
   const filtered = useMemo(() => {
     const words = debounced.split(" ").filter(Boolean);
     const list = index.filter(({store, text, discounted, fee}) =>
+      (!filters.saved || favs.includes(store.id)) &&
       (filters.cat === "all" || store.cat === filters.cat) &&
       (!filters.open || open.has(store)) && (!filters.discount || discounted) &&
       (!filters.free || (store.delivery && fee === 0)) && words.every(word => text.includes(word))
@@ -177,7 +181,7 @@ function SearchScreen() {
       fee: (a, b) => byStore.get(a)!.fee - byStore.get(b)!.fee,
     };
     return list.sort(sorters[sort]);
-  }, [index, byStore, filters, debounced, sort, open]);
+  }, [index, byStore, filters, debounced, sort, open, favs]);
 
   const suggestions = useMemo(() => {
     if (!debounced) return { stores: [], products: [], cats: [] };
@@ -327,6 +331,9 @@ function SearchScreen() {
           {filterCount ? <b>{fa(filterCount)}</b> : null}
         </button>
         <div className="m-quick-filters">
+          <button type="button" className={`chip${filters.saved ? " on" : ""}`} aria-pressed={filters.saved} onClick={()=>setFilters(f=>({...f,saved:!f.saved}))}>
+            <Ic n="heart" c="sm"/> محبوب‌های من
+          </button>
           <button type="button" className={`chip${filters.open ? " on" : ""}`} aria-pressed={filters.open} onClick={() => setFilters((f) => ({ ...f, open: !f.open }))}>
             <Ic n="clock" c="sm" /> باز است
           </button>
@@ -352,14 +359,14 @@ function SearchScreen() {
         <div className="card m-empty">
           <div className="empty">
             <div className="e-ic"><Ic n="search" /></div>
-            <b>{term.trim() ? `هیچ نتیجه‌ای برای «${term.trim()}» نیست` : "با این فیلترها نتیجه‌ای نیست"}</b>
+            <b>{filters.saved && !favs.length ? "با لمس قلب روی فروشگاه، آن را اینجا نگه دار" : term.trim() ? `هیچ نتیجه‌ای برای «${term.trim()}» نیست` : "با این فیلترها نتیجه‌ای نیست"}</b>
             <div>
               {filters.open || filters.discount || filters.free || filters.cat !== "all"
                 ? "فیلترها را کم کنید؛ شاید فروشگاه مرتبط در حال حاضر باز یا دارای ارسال رایگان نباشد."
                 : "عبارت کوتاه‌تر یا نام دسته‌بندی را امتحان کنید."}
             </div>
             <div className="m-empty-actions">
-              <button type="button" className="btn btn-primary" onClick={clear}>فیلترها را پاک کن</button>
+              <button type="button" className="btn btn-primary" onClick={clear}>نمایش همهٔ فروشگاه‌ها</button>
             </div>
           </div>
         </div>
@@ -386,6 +393,7 @@ function SearchScreen() {
               <div className="m-filter-group">
                 <h3>ویژگی‌ها</h3>
                 {[
+                  { key: "saved" as const, label: "محبوب‌های من", icon: "heart" },
                   { key: "open" as const, label: "همین حالا باز است", icon: "clock" },
                   { key: "discount" as const, label: "تخفیف‌دار", icon: "percent" },
                   { key: "free" as const, label: "ارسال رایگان", icon: "truck" },

@@ -133,3 +133,9 @@ body[data-view=search] :is(.app-mobile-search,.app-header-search){display:none}
   .desktop-play a{display:flex;align-items:center;gap:6px;min-height:44px;padding-inline:14px;border-radius:14px;background:#513380;color:white;font-weight:700;white-space:nowrap}
   .desktop-play a:hover{background:#38245f}
 }
+.league-meter{display:grid;gap:5px;margin-block-start:7px;color:#fff2cc}
+.league-meter progress{width:100%;height:7px;accent-color:#ffda79;border:0;border-radius:10px;overflow:hidden;background:#ffffff40}
+.league-meter progress::-webkit-progress-bar{background:transparent}
+.league-meter progress::-webkit-progress-value{background:#ffda79;border-radius:10px}
+.pending-orders{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:16px;padding:16px;border-radius:16px;color:var(--brand);background:var(--brand-soft)}
+.pending-orders span{margin-inline-start:auto;font-size:14px}

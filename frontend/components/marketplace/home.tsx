@@ -3,6 +3,7 @@
 /* Marketplace homepage. Modules are ordered for a returning customer:
    active order → categories → promotions → reorder → store rails. */
 
+import {leagueProgress} from "@/lib/journey";
 import Link from "next/link";
 import { Gamepad2, Trophy, ChevronLeft } from "lucide-react";
 import { useEffect, useState, useMemo } from "react";
@@ -278,6 +279,22 @@ function Promotions({ stores }: { stores: Store[] }) {
   );
 }
 
+function PersonalRails({stores}:{stores:Store[]}) {
+  const {favs}=useJam();
+  const now=useStoreClock();
+  const saved=stores.filter(store=>favs.includes(store.id));
+  if(!saved.length)return null;
+  const categories=new Set(saved.map(store=>store.cat));
+  const similar=stores.filter(store=>!favs.includes(store.id) && categories.has(store.cat))
+    .map(store=>({store,open:openState(store,now).open}))
+    .sort((a,b)=>Number(b.open)-Number(a.open)||b.store.rating-a.store.rating||a.store.km-b.store.km)
+    .slice(0,5).map(row=>row.store);
+  return <>
+    <StoreRail title="محبوب‌های من" href="/search?f=saved" stores={saved}/>
+    {similar.length>0 && <StoreRail title="مشابه محبوب‌های تو" href="/search" stores={similar}/>}
+  </>;
+}
+
 export function MarketplaceHome({ stores, demo }: { stores: Store[]; demo: boolean }) {
   const geo = stores.some((s) => !s.api && s.km > 0);
   const nearby = [...stores].sort((a, b) => a.km - b.km);
@@ -299,6 +316,7 @@ export function MarketplaceHome({ stores, demo }: { stores: Store[]; demo: boole
       <ActiveOrderCard />
       <CategoryGrid />
       <JamPlayBanner />
+      <PersonalRails stores={stores}/>
       <Promotions stores={stores} />
       {demo ? <ReorderSection /> : null}
 
@@ -323,17 +341,22 @@ function JamPlayBanner() {
     function refresh(){
       try {
         const saved=JSON.parse(localStorage.getItem('isfahan.cityplay.v10')||'null');
-        setCups(Number.isFinite(saved?.trophies)?saved.trophies:null);
+        setCups(Number.isSafeInteger(saved?.trophies) && saved.trophies>=0?saved.trophies:null);
       } catch {setCups(null)}
     }
     refresh();
     window.addEventListener('storage',refresh);
     return ()=>window.removeEventListener('storage',refresh);
   },[]);
+  const league=cups===null?null:leagueProgress(cups);
   return <Link className="market-game" href="/play?from=%2F">
     <img src="/jamplay/art-th.webp" alt="" width="92" height="92" loading="lazy"/>
     <div><strong><Gamepad2 size={21}/> جم‌پلی</strong>
-      <span>{cups===null?'پایگاه بساز و وارد آرنا شو':<><Trophy size={16}/> {fa(cups)} کاپ · روی این دستگاه</>}</span>
+      <span>{cups===null?'پایگاه بساز و وارد آرنا شو':<><Trophy size={16}/> {fa(cups)} کاپ · لیگ {league?.name}</>}</span>
+      {league && <div className="league-meter">
+        <progress value={league.percent} max={100} aria-label="پیشرفت لیگ"/>
+        <small>{league.next ? `${fa(league.remaining)} کاپ تا ${league.next}` : 'بالاترین لیگ جم‌پلی'}</small>
+      </div>}
     </div>
     <b>{cups===null?'شروع بازی':'ادامه بازی'}<ChevronLeft size={18}/></b>
   </Link>;
