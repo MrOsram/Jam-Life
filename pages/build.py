@@ -23,7 +23,7 @@ for folder in ['app','components','lib']:
         if p.suffix not in ['.tsx','.ts','.css']: continue
         s=p.read_text()
         s=re.sub(r'`/(store|visit|order|m)/\$\{(.*?)\}(\?)?',lambda m:'`/'+m[1]+'/?id=${'+m[2]+'}'+('&' if m[3] else ''),s)
-        s=re.sub(r'''(["'`(])/(fonts/|media/[^" ]+\.webp|jamplay/|games/chub-shekan.html|reference-jam-life.html|favicon.svg|icon-192.png|manifest.json)''',r'\1/Jam-Life/\2',s)
+        s=re.sub(r'''(["'`(])/(fonts/|media/[^" ]+\.webp|jamplay/|games/chub-shekan.html|cityplay/|reference-jam-life.html|favicon.svg|icon-192.png|manifest.json)''',r'\1/Jam-Life/\2',s)
         # Literal demo links must use the same query routes as dynamic links.
         s=re.sub(r'href="/(store|visit|order|m)/([\w-]+)"',r'href="/\1/?id=\2"',s)
         if str(p)=='lib/data.ts':

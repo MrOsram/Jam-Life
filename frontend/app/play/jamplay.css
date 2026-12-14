@@ -1708,3 +1708,4 @@ body:has(.local-play) :is(.app-header,.app-mobile-search,.app-bottom-nav,.cart-d
 .local-play .jp-loader{flex:1;display:grid;place-content:center;justify-items:center;gap:12px;color:var(--brand);font-weight:700}
 .local-play [role=alert]{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px}
 @media(max-width:359px){.jp-top strong svg,.jp-top a:last-child svg{display:none}.jp-top strong{font-size:16px}}
+.jp-top>button{justify-self:end;min-height:44px;color:#ffdf91;background:#ffffff12;border:0;border-radius:12px;padding-inline:10px;cursor:pointer}
