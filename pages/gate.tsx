@@ -38,9 +38,12 @@ export default function Gate({children}:{children:ReactNode}){
      }
    }
    void probe();
-   const timer=setInterval(probe,30000);
+   if(!process.env.NEXT_PUBLIC_API_BASE) return ()=>{active=false};
+   function refreshVisible(){if(!document.hidden) void probe()}
+   document.addEventListener('visibilitychange',refreshVisible);
+   const timer=setInterval(refreshVisible,30000);
    window.addEventListener('online',probe);
-   return ()=>{active=false;clearInterval(timer);window.removeEventListener('online',probe)};
+   return ()=>{active=false;clearInterval(timer);document.removeEventListener("visibilitychange",refreshVisible);window.removeEventListener('online',probe)};
  },[]);
  return ready ? <Suspense fallback={null}>{children}</Suspense> : null;
 }

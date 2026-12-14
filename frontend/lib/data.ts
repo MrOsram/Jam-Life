@@ -463,9 +463,14 @@ export const STORE_NAMES: Record<string, string> = {
   s6: "ماهان", s7: "پارس", s8: "محله", s9: "پاک", s10: "یخ‌نوش",
 };
 
+const parsedHours = new Map<string, number>();
 const minutesOf = (t: string) => {
+  const cached = parsedHours.get(t);
+  if (cached !== undefined) return cached;
   const [h, m] = t.split(":").map(Number);
-  return h * 60 + m;
+  const result = h * 60 + m;
+  if (parsedHours.size < 1441) parsedHours.set(t, result);
+  return result;
 };
 
 /** JAM serves businesses in Iran; opening hours are always Tehran wall-clock
@@ -479,12 +484,20 @@ const storeClock = new Intl.DateTimeFormat("en-US", {
   hour12: false,
 });
 
+// All cards in a render share a clock snapshot. Cache by timestamp, not Date identity.
+let lastTimestamp = NaN;
+let lastMinutes = 0;
+
 /** Minutes since midnight in the business timezone (0..1439). */
 export function storeMinutes(d: Date): number {
+  const timestamp = d.getTime();
+  if (timestamp === lastTimestamp) return lastMinutes;
   const parts = storeClock.formatToParts(d);
   const hour = Number(parts.find((p) => p.type === "hour")?.value ?? "0") % 24;
   const minute = Number(parts.find((p) => p.type === "minute")?.value ?? "0");
-  return hour * 60 + minute;
+  lastTimestamp = timestamp;
+  lastMinutes = hour * 60 + minute;
+  return lastMinutes;
 }
 
 export type OpenState = { open: boolean; closesAt?: string; opensAt?: string; tomorrow?: boolean };
@@ -492,18 +505,22 @@ export type OpenState = { open: boolean; closesAt?: string; opensAt?: string; to
 /** وضعیت باز بودن فروشگاه — مطابق مرجع (پشتیبانی از شیفت شب) */
 export function openState(s: Store, d: Date): OpenState {
   const now = storeMinutes(d);
+  let first = Infinity;
+  let next = Infinity;
   for (const [a, b] of s.hours) {
     const o = minutesOf(a);
-    const c = minutesOf(b) <= o ? minutesOf(b) + 1440 : minutesOf(b);
+    const end = minutesOf(b);
+    const c = end <= o ? end + 1440 : end;
     if ((now >= o && now < c) || (now + 1440 >= o && now + 1440 < c)) return { open: true, closesAt: b };
+    first = Math.min(first, o);
+    if (o > now) next = Math.min(next, o);
   }
-  const opens = s.hours.map((h) => minutesOf(h[0])).sort((a, b) => a - b);
-  const next = opens.find((o) => o > now);
-  const n = next ?? opens[0];
+  if (!Number.isFinite(first)) return { open: false };
+  const n = next === Infinity ? first : next;
   return {
     open: false,
     opensAt: `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`,
-    tomorrow: next == null,
+    tomorrow: next === Infinity,
   };
 }
 

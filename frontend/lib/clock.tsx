@@ -13,9 +13,20 @@ export function NowProvider({ initialNowMs, children }: { initialNowMs: number; 
   const [nowMs, setNowMs] = useState(initialNowMs);
 
   useEffect(() => {
-    setNowMs(Date.now());
-    const timer = window.setInterval(() => setNowMs(Date.now()), 30_000);
-    return () => window.clearInterval(timer);
+    let timer: number;
+    function refresh() {
+      window.clearTimeout(timer);
+      if (document.hidden) return;
+      const now = Date.now();
+      setNowMs(now);
+      timer = window.setTimeout(refresh, 60_000 - now % 60_000);
+    }
+    refresh();
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
   }, []);
 
   return <NowContext.Provider value={nowMs}>{children}</NowContext.Provider>;
