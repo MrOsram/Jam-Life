@@ -37,7 +37,7 @@ export default function MarketBridge({onClassic}:{onClassic:()=>void}){
         <Link href="/search"><Search/>جست‌وجوی فروشگاه‌ها<ChevronLeft/></Link>
         </>}
         <button className="stay" onClick={()=>dialog.current?.close()}>ادامهٔ بازی</button>
-        {!bag && <button className="classic" onClick={onClassic}>{isDemoMode()?'جم‌پلی نسخهٔ قبلی':'بازی آنلاین'}</button>}
+        {!bag && !isDemoMode() && <button className="classic" onClick={onClassic}>بازی آنلاین</button>}
       </section>
     </dialog>
   </>;
