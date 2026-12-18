@@ -84,3 +84,9 @@ jobs:
         run: npm run lint
       - name: Production build
         run: npm run build
+      - name: Stage Pages export
+        run: python3 scripts/pages-build.py
+      - name: Pages export build
+        run: npm run build --prefix .pages
+      - name: Pages export verify
+        run: python3 scripts/pages-verify.py
