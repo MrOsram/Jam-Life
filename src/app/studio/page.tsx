@@ -16,18 +16,74 @@ export default function Studio() {
     [message, tell] = useState(""),
     [url, link] = useState(""),
     [busy, wait] = useState(true);
+  const [ready, loaded] = useState(false);
+  const [dirty, mark] = useState(false);
+  const draftKey = "jam.studio.draft.v1";
   useEffect(() => {
+    let active = true;
     fetch("/api/studio")
       .then((r) => r.json())
       .then((r) => {
+        if (!active) return;
         if (r) {
           set(r.data);
           link(location.origin + "/board/" + r.id);
         }
+        try {
+          const draft = JSON.parse(sessionStorage.getItem(draftKey) || "null");
+          if (
+            draft &&
+            draft.owner === (r?.id || "") &&
+            Array.isArray(draft.board?.items)
+          ) {
+            set(draft.board);
+            type(draft.text);
+            mark(true);
+            tell("پیش‌نویس این تب بازیابی شد. تغییرات هنوز منتشر نشده‌اند.");
+          }
+        } catch {
+          /* Storage may be disabled. */
+        }
       })
-      .catch(() => tell("خواندن منو انجام نشد."))
-      .finally(() => wait(false));
+      .catch(() => {
+        if (active)
+          tell(
+            "خواندن منو انجام نشد. پیش از ویرایش، صفحه را دوباره بارگذاری کنید.",
+          );
+      })
+      .finally(() => {
+        if (active) {
+          wait(false);
+          loaded(true);
+        }
+      });
+    return () => {
+      active = false;
+    };
   }, []);
+  useEffect(() => {
+    if (!ready || !dirty) return;
+    try {
+      sessionStorage.setItem(
+        draftKey,
+        JSON.stringify({ owner: url.split("/").pop() || "", board, text }),
+      );
+    } catch {
+      tell(
+        "فضای ذخیره پیش‌نویس کافی نیست. پیش از بستن صفحه، تغییرات را منتشر کنید.",
+      );
+    }
+  }, [ready, dirty, board, text, url]);
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = true;
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
   const [ai, enable] = useState(false);
   useEffect(() => {
     fetch("/api/menu-assistant")
@@ -45,6 +101,7 @@ export default function Studio() {
       });
       const list: Dish[] = await r.json();
       if (!list.length) throw Error();
+      type("");
       set((b) => ({
         ...b,
         items: [
@@ -69,7 +126,7 @@ export default function Studio() {
       const parsed = parseMenu(
         cost.trim().replace(/(\d|[۰-۹]|هزار)$/, "$1 تومان"),
       );
-      rest.push(...parsed.unresolved);
+      if (parsed.unresolved.length) rest.push(line);
       for (const d of parsed.drafts)
         items.push({
           ...d,
@@ -79,6 +136,7 @@ export default function Studio() {
     }
     set({ ...board, items: [...board.items, ...items] });
     type(rest.join("\n"));
+    mark(true);
     tell(
       rest.length
         ? "قیمت سطرهای باقی‌مانده را بررسی کنید."
@@ -86,6 +144,7 @@ export default function Studio() {
     );
   }
   function update(k: number, patch: Partial<Dish>) {
+    mark(true);
     set((b) => ({
       ...b,
       items: b.items.map((i, n) => (k === n ? { ...i, ...patch } : i)),
@@ -102,12 +161,15 @@ export default function Studio() {
       c.height = img.height * ratio;
       c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
       img.close();
-      update(k, { image: c.toDataURL("image/jpeg", 0.8) });
+      update(k, { image: c.toDataURL("image/jpeg", 0.8), source: undefined });
     } catch {
       tell("عکس معتبر کمتر از ۸ مگابایت انتخاب کنید.");
     }
   }
   async function publish() {
+    if (text.trim()) return tell("متن واردشده را به منو اضافه یا پاک کنید.");
+    if (!board.title.trim() || !board.items.length)
+      return tell("نام کسب‌وکار و حداقل یک محصول لازم است.");
     wait(true);
     try {
       const r = await fetch("/api/studio", {
@@ -125,6 +187,10 @@ export default function Studio() {
       }
       const data = await r.json();
       link(location.origin + "/board/" + data.id);
+      mark(false);
+      try {
+        sessionStorage.removeItem(draftKey);
+      } catch {}
       tell(
         "تاریخ پایان انتشار آزمایشی: " +
           new Date(data.expires).toLocaleDateString("fa-IR"),
@@ -143,7 +209,13 @@ export default function Studio() {
         مرورگر برگردید.
       </p>
       <div className="studio-grid">
-        <section className="editor">
+        <section
+          className="editor"
+          inert={!ready || busy}
+          aria-busy={busy}
+          onChangeCapture={() => mark(true)}
+        >
+          {dirty && <small>پیش‌نویس این تب · منتشر نشده</small>}
           <label>
             نام کسب‌وکار
             <input
@@ -158,7 +230,10 @@ export default function Studio() {
               <button
                 key={n}
                 aria-pressed={board.theme === k}
-                onClick={() => set({ ...board, theme: k })}
+                onClick={() => {
+                  mark(true);
+                  set({ ...board, theme: k });
+                }}
               >
                 {n}
               </button>
@@ -170,6 +245,7 @@ export default function Studio() {
             کنید.
           </p>
           <textarea
+            aria-label="فهرست محصولات و قیمت‌ها"
             rows={4}
             maxLength={4000}
             value={text}
@@ -191,6 +267,11 @@ export default function Studio() {
             <button disabled={!text.trim() || busy} onClick={extract}>
               ارسال متن و نام فروشگاه به OpenAI برای استخراج هوشمند
             </button>
+          )}
+          {board.items.length > 0 && (
+            <a className="preview-link" href="#preview">
+              پیش‌نمایش منو · {fa(board.items.length)} محصول
+            </a>
           )}
           {board.items.map((d, k) => (
             <fieldset key={k}>
@@ -228,17 +309,20 @@ export default function Studio() {
               />
               <div className="cp-controls">
                 {d.image && (
-                  <button onClick={() => update(k, { image: "" })}>
+                  <button
+                    onClick={() => update(k, { image: "", source: undefined })}
+                  >
                     حذف عکس
                   </button>
                 )}
                 <button
-                  onClick={() =>
+                  onClick={() => {
+                    mark(true);
                     set({
                       ...board,
                       items: board.items.filter((_, n) => k !== n),
-                    })
-                  }
+                    });
+                  }}
                 >
                   حذف محصول
                 </button>
@@ -254,7 +338,7 @@ export default function Studio() {
           )}
           <p role="status">{message}</p>
         </section>
-        <div>
+        <div id="preview">
           <Display board={board} />
           {url && (
             <article>

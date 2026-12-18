@@ -35,6 +35,8 @@ export default async function MapPage() {
                 name: s.name,
                 coords: s.coordinates,
                 category: s.category,
+                address: s.public_address,
+                featured: s.featured,
               },
             ]
           : [],

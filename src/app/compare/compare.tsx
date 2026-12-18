@@ -1,5 +1,6 @@
 "use client";
 import Opinions from "@/components/opinions";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import Link from "next/link";
 import { norm, tomanT, enD } from "@/lib/format";
@@ -16,7 +17,8 @@ export default function Compare({
   })[];
   demo: boolean;
 }) {
-  const [query, setQuery] = useState("");
+  const params = useSearchParams();
+  const [query, setQuery] = useState(params.get("q") || "");
   const [sku, select] = useState("");
   const [max, limit] = useState("");
   const [stock, toggle] = useState(true);
@@ -37,6 +39,9 @@ export default function Compare({
         (!max || o.price <= Number(max)),
     )
     .sort((a, b) => (reverse ? -1 : 1) * (a.price - b.price));
+  const available = prices.filter((o) => o.available).map((o) => o.price);
+  const low = Math.min(...available),
+    high = Math.max(...available);
   return (
     <section className="compare city-width">
       <h1>مقایسه قیمت</h1>
@@ -95,8 +100,27 @@ export default function Compare({
               فقط موجود
             </label>
           </div>
+          {available.length > 1 && (
+            <div className="price-summary" role="status">
+              <span>
+                کمترین قیمت <b>{tomanT(low)}</b>
+              </span>
+              <span>
+                اختلاف قیمت <b>{tomanT(high - low)}</b>
+              </span>
+              <span>
+                فروشگاه‌های دارای موجودی{" "}
+                <b>{available.length.toLocaleString("fa-IR")}</b>
+              </span>
+            </div>
+          )}
           {prices.map((o, i) => (
-            <article key={o.href + i}>
+            <article
+              key={o.href + i}
+              className={
+                o.available && o.price === low && high > low ? "best-price" : ""
+              }
+            >
               <div>
                 <b>
                   {o.shop}{" "}
@@ -114,10 +138,27 @@ export default function Compare({
               {o.id && <Opinions id={o.id} />}
             </article>
           ))}
-          {!prices.length && <p>فروشگاهی با این شرایط پیدا نشد.</p>}
+          {!prices.length && (
+            <p>
+              فروشگاهی با این شرایط پیدا نشد.{" "}
+              <button
+                onClick={() => {
+                  limit("");
+                  toggle(false);
+                }}
+              >
+                حذف محدودیت‌ها
+              </button>
+            </p>
+          )}
         </>
       ) : (
-        <p>محصول استانداردی برای مقایسه پیدا نشد.</p>
+        <p>
+          محصول استانداردی برای مقایسه پیدا نشد.{" "}
+          {query && (
+            <button onClick={() => setQuery("")}>نمایش همه محصولات</button>
+          )}
+        </p>
       )}
     </section>
   );

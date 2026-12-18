@@ -18,6 +18,7 @@ def public_details(business, products):
             all(type(n) in (float, int) and math.isfinite(n) for n in coords) and
             abs(coords[0]) <= 85 and abs(coords[1]) <= 180 and any(coords)):
         coords = None
+    address = profile.get('public_address')
     offers = []
     for product in products:
         match = profile.get('products', {}).get(str(product.pk), {})
@@ -40,4 +41,5 @@ def public_details(business, products):
     return {'category': category if category in CATEGORIES else 'other',
             'verified': profile.get('verified') is True, 'featured': profile.get('featured') is True,
             'coordinates': coords, 'offers': offers,
+            'public_address': address.strip()[:350] if isinstance(address, str) else '',
             'catalog_items': [{'id': p.pk, 'name': p.name, 'price': p.price_toman} for p in products if p.is_available]}

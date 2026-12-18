@@ -1,6 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  devIndicators: false,
+  agentRules: false,
+  env: {
+    NEXT_PUBLIC_DEMO_MODE: process.env.NEXT_PUBLIC_DEMO_MODE ??
+      (process.env.API_INTERNAL_URL || process.env.NEXT_PUBLIC_API_BASE ? 'false' : 'true'),
+  },
   // Keep Next's tracing root on this app despite the separate repository-level lockfile.
   outputFileTracingRoot: process.cwd(),
   // Django's URLconf requires a trailing slash. Let rewrite destinations add

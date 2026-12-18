@@ -1,5 +1,5 @@
 "use client";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -25,7 +25,7 @@ import {
 import { useJam } from "@/lib/state";
 import { useShell } from "../shell";
 import { storeImage, storeHref, type Store } from "@/lib/data";
-import { fa } from "@/lib/format";
+import { fa, norm, tomanT } from "@/lib/format";
 
 export function CityHeader() {
   const path = usePathname();
@@ -155,23 +155,13 @@ export function CityDiscovery({
   return (
     <div className="city-width city-main">
       <section className="city-hero">
-        <div className="city-art" />
+        <div className="city-art" aria-hidden="true" />
         <div className="city-copy">
           <h1>
             همه‌ی جم، <em>یک‌جا!</em>
           </h1>
           <p>از کافه و رستوران تا خرید روزانه، از بهترین‌های جم سفارش بده.</p>
-          <form action="/search" role="search">
-            <Search size={23} />
-            <input
-              id="city-query"
-              aria-label="جست‌وجو"
-              name="q"
-              placeholder="جست‌وجوی فروشگاه، غذا یا محصول..."
-              maxLength={120}
-            />
-            <button>جست‌وجو</button>
-          </form>
+          <CitySearch stores={stores} />
           <div className="city-trends">
             <span>پرطرفدار:</span>
             {["پیتزا", "قهوه", "برگر", "سوپرمارکت"].map((t) => (
@@ -185,7 +175,12 @@ export function CityDiscovery({
       <nav className="city-cats" aria-label="دسته‌بندی‌ها">
         {cats.map(([name, q], i) => (
           <Link key={name} href={q ? "/search?" + q : "/search"}>
-            <img alt="" width="82" height="82" src={`/cat${i}.webp`} />
+            <img
+              alt=""
+              width="82"
+              height="82"
+              src={`/media/category-${i}.webp`}
+            />
             {name}
           </Link>
         ))}
@@ -220,7 +215,7 @@ export function CityDiscovery({
           )}
         </div>
       </div>
-      <div className="city-shops">
+      <div className="city-shops" aria-live="polite">
         {shown.map((s) => (
           <article key={s.id}>
             <Link href={storeHref(s)}>
@@ -316,6 +311,132 @@ export function CityDiscovery({
           <Shop size={19} />
           ثبت کسب‌وکار
         </Link>
+      </div>
+    </div>
+  );
+}
+
+function CitySearch({ stores }: { stores: Store[] }) {
+  const router = useRouter();
+  const [text, setText] = useState("");
+  const [open, setOpen] = useState(false);
+  const [index, highlight] = useState(-1);
+  const q = norm(text.trim());
+  const hits =
+    !open || !q
+      ? []
+      : stores
+          .flatMap((s) => {
+            const match = s.products.find(
+              (p) => p.available && norm(p.name).includes(q),
+            );
+            if (!match && !norm(s.name + " " + s.tagline).includes(q))
+              return [];
+            return [
+              {
+                href: storeHref(s),
+                title: match?.name || s.name,
+                detail: match
+                  ? `${s.name} · ${tomanT(match.price)}`
+                  : s.tagline,
+                retail: s.retail,
+              },
+            ];
+          })
+          .slice(0, 4);
+  const entries = hits.length
+    ? [
+        ...hits,
+        ...(hits.some((h) => h.retail)
+          ? [
+              {
+                href: "/compare?q=" + encodeURIComponent(q),
+                title: "مقایسه قیمت «" + text + "»",
+                detail: "همه فروشگاه‌ها",
+              },
+            ]
+          : []),
+      ]
+    : [];
+  return (
+    <div
+      className="city-lookup"
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") setOpen(false);
+      }}
+    >
+      <form
+        role="search"
+        action="/search"
+        onSubmit={(event) => {
+          event.preventDefault();
+          router.push(
+            entries[index]?.href ||
+              (q ? "/search?q=" + encodeURIComponent(text.trim()) : "/search"),
+          );
+          setOpen(false);
+        }}
+      >
+        <Search size={23} />
+        <input
+          id="city-query"
+          name="q"
+          role="combobox"
+          aria-label="جست‌وجو"
+          aria-autocomplete="list"
+          aria-controls="city-hits"
+          aria-expanded={!!entries.length}
+          aria-activedescendant={entries[index] ? `hit-${index}` : undefined}
+          autoComplete="off"
+          maxLength={120}
+          placeholder="جست‌وجوی فروشگاه، غذا یا محصول..."
+          value={text}
+          onFocus={() => {
+            setOpen(true);
+            highlight(-1);
+          }}
+          onChange={(e) => {
+            setText(e.target.value);
+            setOpen(true);
+            highlight(-1);
+          }}
+          onKeyDown={(e) => {
+            if (!entries.length || !["ArrowDown", "ArrowUp"].includes(e.key))
+              return;
+            e.preventDefault();
+            highlight(
+              e.key === "ArrowDown"
+                ? (index + 1) % entries.length
+                : index <= 0
+                  ? entries.length - 1
+                  : index - 1,
+            );
+          }}
+        />
+        <button>جست‌وجو</button>
+      </form>
+      <div
+        role="listbox"
+        id="city-hits"
+        aria-label="پیشنهادها"
+        hidden={!entries.length}
+      >
+        {entries.map((hit, i) => (
+          <Link
+            href={hit.href}
+            key={hit.href}
+            role="option"
+            aria-selected={index === i}
+            id={`hit-${i}`}
+            onMouseDown={(e) => e.preventDefault()}
+          >
+            <b>{hit.title}</b>
+            <small>{hit.detail}</small>
+          </Link>
+        ))}
       </div>
     </div>
   );

@@ -20,9 +20,13 @@ export default function LocalMap({ places }: { places: Place[] }) {
   const [q, query] = useState("");
   const [cat, change] = useState("");
   const [message, notify] = useState("");
+  const [featured, setFeatured] = useState(false);
   const visible = places
     .filter(
-      (s) => (!cat || s.category === cat) && norm(s.name).includes(norm(q)),
+      (s) =>
+        (!featured || s.featured) &&
+        (!cat || s.category === cat) &&
+        norm(`${s.name} ${s.address || ""}`).includes(norm(q)),
     )
     .sort((a, b) =>
       point ? distance(point, a.coords) - distance(point, b.coords) : 0,
@@ -54,7 +58,7 @@ export default function LocalMap({ places }: { places: Place[] }) {
           <input
             aria-label="نام فروشگاه"
             type="search"
-            placeholder="نام فروشگاه"
+            placeholder="نام فروشگاه یا نشانی"
             onChange={(e) => query(e.target.value)}
           />
           <div className="cp-controls">
@@ -69,13 +73,20 @@ export default function LocalMap({ places }: { places: Place[] }) {
                 </option>
               ))}
             </select>
+            <button
+              aria-pressed={featured}
+              onClick={() => setFeatured(!featured)}
+            >
+              ★ برگزیده‌های جم‌لایف
+            </button>
             <button onClick={locate}>نزدیک‌ترین به من</button>
           </div>
           <p role="status">{message}</p>
           {selected ? (
             <>
               <strong>
-                {selected.name} · {selected.address}
+                {selected.name}
+                {selected.address && ` · ${selected.address}`}
               </strong>
               <iframe
                 title={selected.name}

@@ -42,3 +42,11 @@ class DiscoveryTest(TestCase):
         self.product.is_available = False
         self.assertFalse(self.detail()['catalog_items'])
         self.assertFalse(self.detail()['offers'][0]['available'])
+
+    def test_public_address_requires_matching_owner(self):
+        self.business.address_text = 'private'
+        self.assertEqual(self.detail()['public_address'], '')
+        self.profile['public_address'] = '  جم، خیابان نمونه  '
+        self.assertEqual(self.detail()['public_address'], 'جم، خیابان نمونه')
+        self.business.owner_id = 4
+        self.assertEqual(self.detail()['public_address'], '')
