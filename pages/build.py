@@ -9,7 +9,7 @@ shutil.copytree('frontend',out,ignore=shutil.ignore_patterns('node_modules','.ne
 os.chdir(out)
 Path('next.config.mjs').write_text('export default {output:"export",basePath:"/Jam-Life",trailingSlash:true,images:{unoptimized:true},experimental:{cpus:2}}')
 shutil.rmtree('app/health')
-for route in ['m','order','visit','store']:
+for route in ['m','order','visit','store','menu']:
     folder=Path('app')/route
     shutil.rmtree(next(folder.iterdir()))
     (folder/'page.tsx').write_text(f'''"use client";
@@ -22,6 +22,10 @@ for folder in ['app','components','lib']:
     for p in Path(folder).rglob('*'):
         if p.suffix not in ['.tsx','.ts','.css']: continue
         s=p.read_text()
+        # output:export cannot honor per-request rendering. The staged demo
+        # serves build-time data (isDemoMode() is true while prerendering), so
+        # force-dynamic pages such as compare/map are safe to prerender here.
+        s=s.replace('export const dynamic = "force-dynamic";','')
         s=re.sub(r'`/(store|visit|order|m)/\$\{(.*?)\}(\?)?',lambda m:'`/'+m[1]+'/?id=${'+m[2]+'}'+('&' if m[3] else ''),s)
         s=re.sub(r'''(["'`(])/(fonts/|media/[^" ]+\.webp|jamplay/|games/chub-shekan.html|cityplay/|reference-jam-life.html|favicon.svg|icon-192.png|manifest.json)''',r'\1/Jam-Life/\2',s)
         # Literal demo links must use the same query routes as dynamic links.

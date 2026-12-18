@@ -15,7 +15,7 @@ export default function Route({kind}:{kind:string}){
  const demo=isDemoMode();
  useEffect(()=>{
    let current=true;
-   if(!demo && kind==='m') void fetchPublicMenu(id).then(menu=>{if(current)set(menu?apiMenuToStore(menu):null)});
+   if(!demo && (kind==='m'||kind==='menu')) void fetchPublicMenu(id).then(menu=>{if(current)set(menu?apiMenuToStore(menu):null)});
    return ()=>{current=false};
  },[demo,id,kind]);
  if(kind==='visit')return <Visit storeId={id}/>;
