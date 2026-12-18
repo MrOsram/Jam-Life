@@ -3,6 +3,7 @@ import "./globals.css";
 import "./visual-audit.css";
 import "./responsive.css";
 import "./discovery.css";
+import "./customer.css";
 import { AuthProvider } from "@/lib/auth";
 import { JamProvider } from "@/lib/state";
 import { CommerceProvider } from "@/lib/commerce";

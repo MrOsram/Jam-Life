@@ -1,0 +1,645 @@
+/* Customer views, scoped so the original storefront stays unchanged. */
+html[data-theme="light"] body:has(.jl) {
+  background: #fff;
+}
+.ui6 .container.jl {
+  width: min(90%, 1240px);
+  max-width: none;
+  padding: 26px 0 46px;
+  margin-inline: auto;
+  --peach: #fff1e7;
+  --mint: #e8f4f0;
+  --edge: color-mix(in srgb, var(--ink) 11%, transparent);
+}
+[data-theme="dark"].ui6 .jl.container {
+  --peach: #342826;
+  --mint: #1d3833;
+}
+.jl :is(button, a, select):focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 3px;
+}
+.jl-heading,
+.jl-heading a,
+.jl-line,
+.jl-switch,
+.jl-submit,
+.jl-stats > *,
+.jl-order-tools,
+.jl-order-tools > *,
+.jl-order-tools button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.jl-heading {
+  justify-content: space-between;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.jl .jl-heading h1,
+.jl .m-search-head h1 {
+  font-size: clamp(24px, 2.4vw, 34px);
+  letter-spacing: -1px;
+  font-weight: 800;
+  margin: 0;
+  line-height: 1.55;
+}
+.jl-heading a {
+  font-weight: 600;
+  color: var(--brand);
+  font-size: 14px;
+  gap: 4px;
+}
+.jl .jl-heading p {
+  margin: 0;
+  font-size: 14px;
+}
+.jl-banner,
+.jl-profile .app-profile-account {
+  position: relative;
+  background: var(--peach);
+  border-radius: 24px;
+  padding: 28px 4%;
+}
+.jl-banner:before,
+.jl-profile .app-profile-account:before {
+  content: "";
+  position: absolute;
+  inset: 0 39% 0 0;
+  border-radius: inherit;
+  background: url("/town.webp") left center/cover no-repeat;
+  mask-image: linear-gradient(to right, black 48%, transparent 96%);
+  pointer-events: none;
+}
+[data-theme="dark"] .jl-banner:before,
+[data-theme="dark"] .jl-profile .app-profile-account:before {
+  opacity: 0.68;
+}
+.jl-search .m-search-head {
+  background: none;
+  position: relative;
+  padding: 0;
+  overflow: visible;
+}
+.jl-search .m-search-head em {
+  color: var(--brand);
+  font-style: normal;
+}
+.jl-search .m-search-head p {
+  font-size: 15px;
+  margin-top: 4px;
+}
+.jl-search .m-search-wrap {
+  margin: 18px 0 0;
+  width: 55%;
+}
+.jl-search .m-search-box {
+  padding-inline: 16px 6px;
+  height: 58px;
+  gap: 9px;
+  box-shadow: 0 5px 18px #9e451017;
+}
+.jl-submit {
+  justify-content: center;
+  border-radius: 10px;
+  background: #e42336;
+  color: white;
+  min-height: 44px;
+  font-weight: 600;
+  padding: 0 24px;
+  font-size: 15px;
+}
+.jl-submit:hover {
+  background: #c61c2d;
+}
+.jl-submit svg {
+  display: none;
+}
+.jl-search .discover-grid {
+  margin: 22px 0 28px;
+  gap: 12px;
+}
+.jl-search .discover-grid button {
+  font-size: 14px;
+  font-weight: 600;
+  justify-content: flex-start;
+  gap: 9px;
+  border-radius: 16px;
+  padding: 12px 3px;
+  border-color: transparent;
+  background: transparent;
+}
+.jl-search .discover-grid button span {
+  width: 52px;
+  height: 52px;
+  border-radius: 17px;
+}
+.jl-search .discover-grid button:nth-child(3n + 1) span {
+  color: #087561;
+  background: #e4f4ec;
+}
+.jl-search .discover-grid .ic {
+  width: 25px;
+  height: 25px;
+}
+.jl-search .discover-grid button:is(:hover, [aria-pressed="true"]) {
+  border-color: color-mix(in srgb, var(--brand) 40%, transparent);
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+.jl-search .discover-grid button[aria-pressed="true"] span {
+  color: white;
+  background: #ed293b;
+}
+.jl-line {
+  scroll-margin-top: 20px;
+  margin-top: 24px;
+}
+.jl-line h2,
+.jl-section h2,
+.jl-empty h2 {
+  font-size: 21px;
+  font-weight: 800;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.jl-line > span {
+  color: var(--ink-2);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.jl-switch {
+  margin-inline-start: auto;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--edge);
+  border-radius: 13px;
+}
+.jl-switch button {
+  display: grid;
+  place-items: center;
+  color: var(--ink-2);
+  height: 36px;
+  width: 38px;
+  border-radius: 10px;
+}
+.jl-switch button[aria-pressed="true"],
+.jl-order-tools button[aria-pressed="true"] {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+.jl-search .m-filterbar {
+  background: var(--surface);
+  border: 0;
+  border-radius: 0;
+  padding: 6px 0 13px;
+  top: 0;
+  gap: 10px;
+}
+.jl-search .m-quick-filters {
+  gap: 9px;
+}
+.jl-search .m-filterbar :is(.m-sort, .chip, .m-filter-btn) {
+  border-radius: 12px;
+  border: 1px solid var(--edge);
+  min-height: 42px;
+  font-size: 14px;
+  padding-inline: 14px;
+}
+.jl-search .m-filterbar .chip.on {
+  border-color: var(--brand);
+}
+.jl-search .m-results {
+  margin-top: 6px;
+}
+.jl-grid,
+.jl-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+.jl-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ui6 .jl-grid .ms-card,
+.ui6 .jl .app-card,
+.ui6 .jl .card {
+  border-radius: 19px;
+  box-shadow: 0 4px 15px #1e171006;
+  border: 1px solid var(--edge);
+}
+.jl-grid .ms-media {
+  margin: 0;
+  border-radius: 0;
+  aspect-ratio: 1.85;
+}
+.jl-grid .ms-body {
+  padding: 14px;
+  gap: 7px;
+}
+.jl-grid .ms-name {
+  font-size: 17px;
+  font-weight: 800;
+}
+.jl-grid .ms-rate .ic {
+  color: #ffae20;
+  fill: currentColor;
+}
+.jl-grid .ms-meta {
+  font-size: 13px;
+}
+.jl-grid .ms-fav {
+  top: 11px;
+  inset-inline-end: 11px;
+}
+.jl-grid .ms-discount {
+  top: 14px;
+  inset-inline-start: 12px;
+  color: white;
+  background: #e42336;
+  padding: 4px 10px;
+}
+.ui6 .jl-orders.container {
+  max-width: 980px;
+}
+.jl .jl-empty {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  flex-direction: column;
+  gap: 14px;
+  padding: clamp(30px, 5vw, 72px) 20px;
+  background: var(--surface);
+}
+.jl-empty img {
+  max-width: 72%;
+  border-radius: 28px;
+}
+.jl-empty p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 2;
+}
+.jl-empty .btn {
+  margin-top: 8px;
+  min-width: 185px;
+  justify-content: center;
+  gap: 12px;
+}
+.jl-empty .link {
+  font-size: 14px;
+  padding: 7px;
+}
+.jl-order-tools {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 12px 0 20px;
+  border-bottom: 1px solid var(--edge);
+}
+.jl-order-tools > div {
+  gap: 4px;
+}
+.jl-order-tools button {
+  min-height: 44px;
+  justify-content: center;
+  padding: 0 16px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.jl-order-tools span {
+  font-size: 12px;
+  background: var(--surface-2);
+  border-radius: 20px;
+  padding: 1px 7px;
+}
+.jl-order-tools label {
+  width: min(100%, 355px);
+  height: 48px;
+  border-radius: 14px;
+  border: 1px solid var(--edge);
+  padding: 0 12px;
+  color: var(--ink-2);
+}
+.jl-order-tools label:focus-within {
+  border-color: var(--brand);
+}
+.jl-order-tools label button {
+  padding: 0;
+}
+.jl-order-tools input {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+}
+.jl-section {
+  margin-top: 26px;
+}
+.jl-section h2 {
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+.jl-section .order-row:hover {
+  background: var(--brand-soft);
+}
+.ui6 .jl-profile.container {
+  max-width: 1120px;
+}
+.ui6 .jl-profile .app-profile-account {
+  background: var(--mint);
+  min-height: 158px;
+  border: 0;
+  justify-content: start;
+  margin: 0;
+  gap: 18px;
+}
+.jl-profile .app-profile-account:before {
+  background-image: url("/media/jam-town.webp");
+  right: 44%;
+}
+.jl-profile .app-profile-account > * {
+  position: relative;
+}
+.jl-profile .app-avatar {
+  width: 78px;
+  height: 78px;
+  background: var(--surface);
+  border-radius: 50%;
+  color: var(--brand);
+}
+.jl-profile .app-avatar svg {
+  width: 36px;
+  height: 36px;
+}
+.jl-profile .app-profile-account .grow {
+  flex: 0 1 auto;
+  max-width: 33%;
+  overflow-wrap: anywhere;
+}
+.jl-profile .app-profile-account b {
+  font-size: 20px;
+}
+.jl-profile .app-profile-account .btn {
+  gap: 7px;
+  flex-shrink: 0;
+}
+.jl-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 18px 0;
+  border: 1px solid var(--edge);
+  padding: 12px 0;
+  border-radius: 18px;
+}
+.jl-stats > * {
+  justify-content: center;
+  min-height: 46px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.jl-stats > * + * {
+  border-inline-start: 1px solid var(--edge);
+}
+.jl-stats b {
+  font-size: 20px;
+}
+.jl-stats svg,
+.jl-stats > *:hover {
+  color: var(--brand);
+}
+.jl-profile .app-link-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.jl-profile .app-link-grid a {
+  border-radius: 16px;
+  gap: 5px;
+}
+.jl-profile .app-link-grid a > span {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: var(--brand-soft);
+  display: grid;
+  place-items: center;
+}
+.jl-profile .app-link-grid a:nth-child(4n + 2) > span {
+  color: #087561;
+  background: #e4f4ec;
+}
+.jl-profile .app-link-grid a:nth-child(4n + 3) > span {
+  color: #574398;
+  background: #eeeaff;
+}
+.jl-profile .app-link-grid a:nth-child(4n) > span {
+  color: #975215;
+  background: #fff0d9;
+}
+@media (max-width: 1100px) {
+  .jl-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .jl-search .discover-grid button {
+    font-size: 13px;
+  }
+  .jl-search .m-search-wrap {
+    width: 62%;
+  }
+}
+@media (max-width: 920px) {
+  .jl-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .jl-list {
+    grid-template-columns: 1fr;
+  }
+  .jl-profile .app-link-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .jl-search .discover-grid {
+    gap: 4px;
+  }
+  .jl-profile .app-profile-account:before {
+    right: 55%;
+  }
+}
+@media (max-width: 760px) {
+  .ui6 .container.jl {
+    width: 92%;
+    padding-top: 16px;
+  }
+  .jl-heading {
+    gap: 3px;
+    margin-bottom: 14px;
+  }
+  .jl-heading a {
+    font-size: 12px;
+  }
+  .jl-banner {
+    padding: 18px 14px 14px;
+    border-radius: 18px;
+  }
+  .jl-search .m-search-head p {
+    font-size: 12px;
+    max-width: 60%;
+  }
+  .jl-banner:before {
+    right: 48%;
+    mask-image: linear-gradient(to right, black 30%, transparent);
+  }
+  .jl-search .m-search-wrap {
+    width: 100%;
+    margin: 14px 0 0;
+  }
+  .jl-search .m-search-box {
+    height: 50px;
+    gap: 5px;
+    padding-inline: 10px 5px;
+  }
+  .jl-search .m-search-box input[type="search"] {
+    font-size: 14px;
+  }
+  .jl-submit {
+    padding: 0;
+    width: 39px;
+    min-height: 39px;
+  }
+  .jl-submit svg {
+    display: block;
+  }
+  .jl-submit span,
+  .jl-search .m-search-box > .ic {
+    display: none;
+  }
+  .jl-search .discover-grid {
+    margin: 14px 0;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .jl-search .discover-grid button {
+    padding: 6px 1px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .jl-search .discover-grid button span {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+  }
+  .jl-line {
+    gap: 6px;
+    margin-top: 15px;
+  }
+  .jl-line h2 {
+    font-size: 16px;
+  }
+  .jl-line > span {
+    font-size: 12px;
+  }
+  .jl-switch button {
+    width: 33px;
+    height: 33px;
+  }
+  .jl-search .m-filterbar {
+    position: static;
+    margin: 6px 0 0;
+    padding-bottom: 4px;
+  }
+  .jl-search .m-filterbar :is(.m-sort, .chip, .m-filter-btn) {
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+  .jl-grid {
+    gap: 10px;
+  }
+  .jl-grid .ms-media {
+    aspect-ratio: 1.4;
+  }
+  .jl-grid .ms-body {
+    padding: 10px;
+  }
+  .jl-grid .ms-name {
+    font-size: 14px;
+  }
+  .jl-grid .ms-badges span,
+  .jl-grid .ms-meta {
+    font-size: 11px;
+  }
+  .jl-grid .ms-km,
+  .jl-grid .ms-sep,
+  .jl-grid .ms-badges > span:nth-child(3) {
+    display: none;
+  }
+  .jl-order-tools > * {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .jl-order-tools label {
+    width: 100%;
+  }
+  .jl-order-tools button {
+    padding-inline: 10px;
+  }
+  .jl-profile .jl-heading p {
+    display: none;
+  }
+  .ui6 .jl-profile .app-profile-account {
+    gap: 10px;
+    padding: 18px 14px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    min-height: 0;
+  }
+  .jl-profile .app-avatar {
+    width: 54px;
+    height: 54px;
+  }
+  .jl-profile .app-profile-account .grow {
+    max-width: 75%;
+  }
+  .jl-profile .app-profile-account small {
+    font-size: 12px;
+  }
+  .jl-profile .app-profile-account .btn {
+    grid-column: 1/-1;
+    justify-self: start;
+  }
+  .jl-stats {
+    gap: 0;
+    margin: 14px 0;
+  }
+  .jl-stats > * {
+    flex-direction: column;
+    gap: 1px;
+    font-size: 12px;
+  }
+  .jl-stats svg {
+    width: 20px;
+  }
+  .jl-profile .app-link-grid {
+    gap: 8px;
+  }
+  .jl-profile .app-link-grid a {
+    padding: 12px;
+  }
+  .jl-profile .app-profile-grid > .app-card {
+    padding: 16px;
+  }
+}
+@media (max-width: 359px) {
+  .jl-grid {
+    grid-template-columns: 1fr;
+  }
+  .jl-banner:before {
+    opacity: 0.4;
+  }
+  .jl-heading {
+    flex-direction: column;
+    align-items: start;
+  }
+}

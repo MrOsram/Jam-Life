@@ -24,7 +24,8 @@ import { apiFetch } from "@/lib/api";
 import { apiStoreToStore, type ApiPublicStore } from "@/lib/public-menu";
 import { useStoreClock } from "@/lib/use-store-open";
 import Ic from "@/components/icons";
-import { CompactStoreCard } from "./store-card";
+import { LayoutGrid, List, Search } from "lucide-react";
+import MarketplaceStoreCard, { CompactStoreCard } from "./store-card";
 
 type SortKey = "best" | "rate" | "near" | "fee";
 type Filters = { saved:boolean; open: boolean; discount: boolean; free: boolean; cat: string };
@@ -134,6 +135,7 @@ function SearchScreen() {
     cat: initialCat,
   });
   const [sort, setSort] = useState<SortKey>(SORTS.some((s) => s.key === initialSort) ? initialSort : "best");
+  const [grid,setGrid] = useState(true);
   const [sheet, setSheet] = useState(false);
   const [suggestOpen, setSuggestOpen] = useState(!initialQ);
   const [rows, setRows] = useState<ApiPublicStore[] | null>(demo ? [] : null);
@@ -247,10 +249,10 @@ function SearchScreen() {
         : "همه کسب‌وکارها";
 
   return (
-    <div className="container mk-search">
+    <div className="container mk-search jl jl-search">
+      <div className="jl-banner">
       <div className="m-search-head">
-        <span className="m-overline">بازار جم</span>
-        <h1>{title}</h1>
+        <h1>جست‌وجو در <em>بازار جم</em></h1>
         <p>از کباب و قهوه تا خرید روزانه، چی لازم داری؟</p>
       </div>
 
@@ -280,6 +282,10 @@ function SearchScreen() {
               <Ic n="x" c="sm" />
             </button>
           ) : null}
+          <button className="jl-submit" type="button" aria-label="نمایش نتایج" onClick={()=>{
+            remember(term); setDebounced(norm(term)); setSuggestOpen(false);
+            document.getElementById('jl-results')?.scrollIntoView({block:'start'});
+          }}><Search size={19}/><span>جست‌وجو</span></button>
         </div>
 
         {showSuggest ? (
@@ -326,6 +332,7 @@ function SearchScreen() {
         ) : null}
       </div>
 
+      </div>
       {!term.trim() && <section className="discover" aria-label="کشف فروشگاه‌ها">
         {recent.length>0 && <div className="recent-row">
           <strong>جست‌وجوهای اخیر</strong>
@@ -341,6 +348,14 @@ function SearchScreen() {
           </button>)}
         </div>
       </section>}
+      <div id="jl-results" className="jl-line">
+        <h2>{filters.saved && !term ? 'علاقه‌مندی‌ها' : title}</h2>
+        {rows && !error && <span aria-live="polite">{fa(filtered.length)} فروشگاه</span>}
+        <div className="jl-switch">
+          <button type="button" aria-label="نمای شبکه‌ای" aria-pressed={grid} onClick={()=>setGrid(true)}><LayoutGrid size={18}/></button>
+          <button type="button" aria-label="نمای فهرستی" aria-pressed={!grid} onClick={()=>setGrid(false)}><List size={20}/></button>
+        </div>
+      </div>
       {filterCount>0 && <div className="chosen-filters" aria-label="فیلترهای فعال">
         {Object.entries({cat:CATS.find(c=>c.id===filters.cat)?.name, saved:"محبوب‌های من",open:"باز است",discount:"تخفیف‌دار",free:"ارسال رایگان"}).map(([key,label])=>{
           const field=key as keyof Filters;
@@ -396,8 +411,9 @@ function SearchScreen() {
               {suggestions.products.slice(3).map(({s,p})=><ProductHit key={`${s.id}-${p.id}`} p={p} s={s} term={term}/>)}
             </details>}
           </section>}
-          <div className="m-results-count"><b>{fa(filtered.length)}</b> فروشگاه</div>
-          {filtered.map((s, index) => <CompactStoreCard key={s.id} s={s} priority={index === 0} />)}
+          <div className={grid ? 'jl-grid' : 'jl-list'}>
+            {filtered.map((s,index)=> grid ? <MarketplaceStoreCard key={s.id} s={s} priority={index<4}/> : <CompactStoreCard key={s.id} s={s} priority={index===0}/>)}
+          </div>
         </div>
       ) : (
         <div className="card m-empty">
