@@ -20,13 +20,19 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - run: npm ci --prefix frontend
-      - run: python original-root/pages/build.py
-      - run: npm run build --prefix .pages
+      - run: npm ci
+      # The GitHub Pages demo is a static export of the root app (src/),
+      # staged under .pages/ by scripts/pages-build.py: server-only routes
+      # drop out, dynamic segments become query pages, and every reference
+      # is rewritten for the /Jam-Life/ base path.
+      - name: Stage static export
+        run: python3 scripts/pages-build.py
+      - name: Build static export
+        run: npm run build --prefix .pages
         env:
-          NEXT_PUBLIC_API_BASE: ${{ vars.NEXT_PUBLIC_API_BASE }}
-      - run: python original-root/pages/verify.py
+          NEXT_PUBLIC_DEMO_MODE: "true"
+      - name: Verify static artifact
+        run: python3 scripts/pages-verify.py
       - uses: actions/upload-pages-artifact@v5
         with:
           path: .pages/out
