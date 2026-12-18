@@ -83,6 +83,7 @@ export function apiMenuToStore(menu: ApiPublicMenu): Store {
 export type Offer = {key:string; label:string; price:number; available:boolean; checked:string|null};
 export type ApiPublicStore = {
   offers?:Offer[];
+  public_address?:string;
   coordinates?:[number,number]|null;
   category?:string;
   verified?:boolean;
@@ -120,7 +121,7 @@ export function apiStoreToStore(row: ApiPublicStore): Store {
     km: 0,
     hours: [["00:00", "23:59"]],
     phone: "",
-    address: "",
+    address: row.public_address || "",
     minOrder: 0,
     prep: 20,
     delivery: true,

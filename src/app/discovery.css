@@ -1083,3 +1083,364 @@ html.ui6 body:has(.city-top) #bnav a.on .app-nav-ic {
 html.ui6 body:has(.city-top) #bnav a.on .app-nav-ic {
   background: #fff0f0;
 }
+
+/* Jam storefront: shared palette, artwork and input states */
+.city-main,
+.city-top,
+.compare {
+  --jade: #df2635;
+  --ink: #20212b;
+  --line: #e8e9ee;
+}
+.city-main .city-copy button,
+.city-top .city-bag,
+.city-photo b {
+  background: #e92838;
+}
+.city-hero {
+  overflow: visible;
+  background: linear-gradient(105deg, #ffe2cb, #fff0e7 80%);
+  min-height: clamp(308px, 25vw, 345px);
+}
+.city-art {
+  width: 56%;
+  background: url(/media/jam-delivery.webp) 43% center/cover no-repeat;
+  border-radius: inherit;
+  mask-image: linear-gradient(90deg, black 66%, transparent 100%);
+}
+.city-copy {
+  width: 44%;
+  margin-right: 4.9%;
+}
+.city-copy h1 {
+  letter-spacing: -1.9px;
+}
+.city-copy p {
+  margin: 6px 0 21px;
+}
+.city-copy input::placeholder {
+  color: #706f79;
+}
+.city-copy form {
+  box-shadow: 0 6px 21px #9e40331a;
+}
+.city-copy button {
+  transition: filter 0.18s ease;
+}
+.city-trends a {
+  background: #ffffffb8;
+  border: 1px solid #fffe;
+  padding: 5px 14px;
+}
+.city-cats {
+  margin: 29px 0 34px;
+}
+.city-cats a {
+  font-weight: 700;
+  gap: 8px;
+  box-shadow: none !important;
+}
+.city-cats a img {
+  height: auto;
+  width: clamp(65px, 6.1vw, 86px);
+  object-fit: contain;
+  border-radius: 0;
+}
+.city-cats a:nth-child(2) img,
+.city-cats a:nth-child(5) img {
+  padding: 3px;
+}
+.city-cats a:last-child img {
+  padding: 9px;
+}
+.city-line h2 {
+  letter-spacing: -0.4px;
+}
+.city-photo {
+  aspect-ratio: 1.78;
+}
+.city-shops article button {
+  width: 39px;
+  height: 39px;
+  box-shadow: 0 1px 6px #0001;
+}
+.city-line button {
+  height: 38px;
+  width: 38px;
+}
+.city-lookup {
+  position: relative;
+  text-align: right;
+}
+#city-hits {
+  position: absolute;
+  z-index: 4;
+  inset: calc(100% + 6px) 0 auto;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 16px;
+  box-shadow: 0 10px 32px #55130b24;
+  border: 1px solid var(--line);
+  padding: 6px;
+}
+#city-hits a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-height: 46px;
+  padding: 8px 12px;
+  border-radius: 11px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#city-hits small {
+  font-size: 12px;
+  opacity: 0.8;
+}
+#city-hits a:is(:hover, [aria-selected="true"]) {
+  background: #fff0eb;
+  color: #a5182c;
+}
+:is(.city-top, .city-main, .compare)
+  :is(a, button, select, summary):focus-visible {
+  outline: 3px solid #c4213b;
+  outline-offset: 2px;
+}
+.city-bar .city-location {
+  min-height: 44px;
+}
+.price-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  justify-content: space-between;
+  background: #fff0eb;
+  color: #48241f;
+  border-radius: 16px;
+  padding: 18px 22px;
+  font-size: 14px;
+  margin-top: 18px;
+}
+.price-summary b {
+  display: block;
+  font-size: 17px;
+  margin-top: 4px;
+}
+.compare article.best-price {
+  border-color: #26a77a;
+  box-shadow: inset -4px 0 #26a77a;
+}
+.compare :is(input, button, select, textarea, canvas) {
+  max-width: 100%;
+}
+.compare .cp-products {
+  padding: 4px;
+}
+.compare .cp-products button {
+  font-size: 14px;
+}
+.compare .editor {
+  align-content: start;
+}
+.city-main .quick-city a:hover {
+  border-color: currentColor;
+}
+@media (min-width: 1161px) and (max-width: 1320px) {
+  .city-bar {
+    gap: 14px;
+  }
+  .city-bar nav {
+    gap: 15px;
+  }
+  .city-user {
+    padding-inline: 10px;
+  }
+  .city-bar .city-brand {
+    font-size: 26px;
+  }
+}
+@media (min-width: 721px) and (max-width: 1160px) {
+  .city-copy {
+    width: 47%;
+    margin-right: 3%;
+  }
+  .city-art {
+    background-position: 42% center;
+    width: 54%;
+  }
+  .city-trends {
+    gap: 5px;
+  }
+  .city-trends a {
+    padding: 4px 9px;
+  }
+  .city-copy button {
+    padding-inline: 16px;
+  }
+}
+@media (max-width: 930px) {
+  .city-cats {
+    margin: 22px 0 26px;
+    padding: 5px 0;
+  }
+  .city-cats a {
+    min-width: calc((100% - 108px) / 7);
+  }
+  .city-trends {
+    font-size: 12px;
+  }
+}
+@media (max-width: 720px) {
+  .city-hero {
+    background: linear-gradient(#fff2e9, #ffe3cc);
+    min-height: 0;
+  }
+  .city-copy {
+    width: 100%;
+    margin: 0;
+    padding: 18px 14px 0;
+  }
+  .city-copy h1 {
+    letter-spacing: -1px;
+  }
+  .city-copy p {
+    margin: 2px auto 13px;
+    font-size: clamp(11px, 3vw, 14px);
+  }
+  .city-art {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2.05;
+    mask-image: linear-gradient(transparent, #000 14%);
+    background-position: center;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+  .city-cats {
+    gap: 8px;
+    margin: 14px 0 18px;
+  }
+  .city-cats a {
+    min-width: calc((100% - 32px) / 5);
+    font-size: clamp(11px, 2.9vw, 13px);
+    gap: 6px;
+  }
+  .city-cats a img {
+    width: min(100%, 67px);
+  }
+  .city-shops article {
+    min-width: 80%;
+  }
+  .city-shops article button {
+    height: 42px;
+    width: 42px;
+  }
+  .city-line a {
+    min-height: 40px;
+  }
+  .city-line {
+    margin-bottom: 10px;
+  }
+  .city-bar {
+    gap: 8px;
+  }
+  .city-copy form {
+    height: 54px;
+  }
+  .city-bag,
+  .city-bar .city-user {
+    width: 40px;
+    height: 40px;
+  }
+  .price-summary {
+    gap: 12px;
+    padding: 14px;
+    font-size: 12px;
+  }
+  .price-summary b {
+    font-size: 14px;
+  }
+}
+@media (max-width: 359px) {
+  .city-bar .city-brand {
+    font-size: 19px;
+  }
+  .city-bar .city-location {
+    padding-right: 4px;
+    gap: 2px;
+  }
+  .city-actions {
+    gap: 4px;
+  }
+  .city-cats a {
+    min-width: calc((100% - 24px) / 4);
+  }
+  .city-copy input {
+    font-size: 11px;
+  }
+  .city-line h2 {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .city-main * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+.studio #preview {
+  scroll-margin-top: 105px;
+  min-width: 0;
+}
+.editor .preview-link {
+  color: var(--jade);
+  padding: 10px 0;
+  text-decoration: underline;
+}
+.editor fieldset {
+  background: color-mix(in srgb, var(--paper) 94%, #ea4b48);
+}
+.editor textarea {
+  resize: vertical;
+  line-height: 1.9;
+}
+.editor input[type="file"] {
+  font-size: 13px;
+}
+.editor small {
+  color: var(--jade);
+}
+@media (min-width: 801px) {
+  .studio #preview {
+    position: sticky;
+    top: 100px;
+    align-self: start;
+    max-height: calc(100dvh - 124px);
+    overflow: auto;
+  }
+  .studio .preview-link {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  .cp-products {
+    flex-wrap: nowrap;
+    overflow: auto;
+    scroll-snap-type: x proximity;
+  }
+  .cp-products button {
+    flex: none;
+    scroll-snap-align: start;
+  }
+  .compare article {
+    padding: 16px;
+  }
+  .editor fieldset {
+    padding: 12px;
+  }
+  .editor {
+    padding: 14px;
+  }
+}

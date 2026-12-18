@@ -25,7 +25,12 @@ export async function POST(req: Request) {
     return new Response(null, { status: 403 });
   const raw = await req.text();
   if (raw.length > 3500000) return new Response(null, { status: 413 });
-  const b: Board = JSON.parse(raw);
+  let b: Board;
+  try {
+    b = JSON.parse(raw);
+  } catch {
+    return new Response(null, { status: 400 });
+  }
   if (
     !b ||
     typeof b.title !== "string" ||
@@ -60,6 +65,17 @@ export async function POST(req: Request) {
     )
   )
     return new Response(null, { status: 400 });
+  b = {
+    title: b.title.trim(),
+    theme: b.theme,
+    items: b.items.map(({ name, description, price_toman, image, source }) => ({
+      name: name.trim(),
+      description,
+      price_toman,
+      image,
+      ...(image.startsWith("https://") ? { source } : {}),
+    })),
+  };
   const jar = await cookies(),
     token = jar.get("jamStudio")?.value || randomUUID();
   const [row] = await db
