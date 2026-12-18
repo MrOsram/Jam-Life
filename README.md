@@ -63,7 +63,7 @@ The owner specified a 200,000-toman minimum full-price purchase to unlock the ne
 ## GitHub Pages (Jam-Life)
 
 Push to main deploys the static storefront. Run `npm ci --prefix frontend`,
-`python pages/build.py`, then `npm run build --prefix .pages` to reproduce.
+`python original-root/pages/build.py`, then `npm run build --prefix .pages` to reproduce.
 The generated tree is disposable; the normal Next server is unchanged.
 
 With no API configured Pages uses sample stores and browser localStorage.

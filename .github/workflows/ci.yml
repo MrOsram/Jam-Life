@@ -57,3 +57,30 @@ jobs:
         run: npm run lint
       - name: Production build
         run: npm run build
+
+  platform:
+    name: Platform (Next.js root app)
+    runs-on: ubuntu-latest
+    env:
+      # The root app talks to PostgreSQL through drizzle at request time; CI
+      # never connects (pool is lazy) and builds the documented demo mode.
+      DATABASE_URL: postgresql://jam:jam@127.0.0.1:5432/jam_ci
+      NEXT_PUBLIC_DEMO_MODE: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Unit tests
+        run: npm test
+      - name: Route types
+        run: npx next typegen
+      - name: TypeScript
+        run: npx tsc --noEmit
+      - name: Lint
+        run: npm run lint
+      - name: Production build
+        run: npm run build
