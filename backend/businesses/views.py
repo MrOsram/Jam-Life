@@ -326,5 +326,10 @@ class SellerQrCodeView(APIView):
                 },
                 status=status.HTTP_409_CONFLICT,
             )
-        return Response(_qr_payload_response(menu, _public_menu_url(base, menu)))
-
+        url = _public_menu_url(base, menu)
+        tables = request.query_params.getlist('table')
+        if tables:
+            if len(tables) != 1 or not re.fullmatch(r'[1-9][0-9]{0,3}', tables[0]):
+                return Response({'detail': 'شماره میز از ۱ تا ۹۹۹۹ است.', 'code': 'invalid_table'}, status=400)
+            url += '?table=' + tables[0]
+        return Response(_qr_payload_response(menu, url))

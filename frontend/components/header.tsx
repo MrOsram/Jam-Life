@@ -2,7 +2,8 @@
 
 import PlayLink from "./play-link";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { CityHeader } from "./marketplace/discovery";
+import { useRouter, usePathname } from "next/navigation";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { CATS } from "@/lib/data";
 import { useJam } from "@/lib/state";
@@ -16,6 +17,7 @@ import Ic from "./icons";
    second row. The bar tightens and gains elevation once the page scrolls. */
 export default function Header() {
   const router = useRouter();
+  const pathname = usePathname();
   const { cartCount, addrs, selectedAddr } = useJam();
   const { openAddress } = useShell();
   const role = useServerRole();
@@ -47,7 +49,7 @@ export default function Header() {
       if (typing) return;
       e.preventDefault();
       if (window.matchMedia("(max-width:760px)").matches) router.push("/search");
-      else inputRef.current?.focus();
+      else (document.getElementById("city-query") || inputRef.current)?.focus();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -60,6 +62,7 @@ export default function Header() {
     router.push(`/search${value ? `?q=${encodeURIComponent(value)}` : ""}`);
   };
 
+  if(pathname === "/") return <CityHeader />;
   return (
     <>
       <header className={`app-header${scrolled ? " is-scrolled" : ""}`} id="hdr">

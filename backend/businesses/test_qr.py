@@ -114,6 +114,18 @@ class SellerQrTests(APITestCase):
         self.assertEqual(response.data["menuSlug"], "cafe-menu")
         self.assertEqual(response.data["menuTitle"], "Menu")
 
+    def test_table_qr_encodes_selected_table(self):
+        self.client.force_authenticate(self.owner)
+        with qr_settings():
+            response = self.client.get(self.seller_url(), {'table': '12'})
+        self.assert_qr_encodes(response, f"{PUBLIC}/m/cafe-menu?table=12")
+
+    def test_invalid_table_is_rejected(self):
+        self.client.force_authenticate(self.owner)
+        with qr_settings():
+            for table in ['0', '01', '-1', '10000', '1&next=x', ['1', '2']]:
+                self.assertEqual(self.client.get(self.seller_url(), {'table': table}).status_code, 400)
+
     def test_qr_uses_menu_slug_not_business_slug(self):
         self.assertNotEqual(self.business.slug, self.menu.slug)
         self.client.force_authenticate(self.owner)

@@ -80,7 +80,14 @@ export function apiMenuToStore(menu: ApiPublicMenu): Store {
   };
 }
 
+export type Offer = {key:string; label:string; price:number; available:boolean; checked:string|null};
 export type ApiPublicStore = {
+  offers?:Offer[];
+  coordinates?:[number,number]|null;
+  category?:string;
+  verified?:boolean;
+  featured?:boolean;
+  catalog_items?:{id:number;name:string;price:number}[];
   id: number;
   name: string;
   slug: string;
@@ -102,7 +109,8 @@ export function apiStoreToStore(row: ApiPublicStore): Store {
     apiBusinessId: row.id,
     api: true,
     name: row.name,
-    cat: "restaurant",
+    cat: row.category || "other",
+    featured:row.featured, verified:row.verified,
     tone: "restaurant",
     em: "🍽",
     tagline: row.menu_title || "منوی دیجیتال",
@@ -119,7 +127,7 @@ export function apiStoreToStore(row: ApiPublicStore): Store {
     pickup: true,
     discount: 0,
     sections: row.categories,
-    products: [],
+    products: (row.catalog_items||[]).map(p=>({id:`api-p${p.id}`,name:p.name,price:p.price,em:'',sec:'',desc:'',old:0,available:true,pop:false})),
     deliveryFee: row.delivery_fee_toman,
     coverImage: mediaSrc(row.logo),
   };

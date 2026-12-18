@@ -1,5 +1,6 @@
 "use client";
 
+import {CityDiscovery} from "./discovery";
 /* Marketplace homepage. Modules are ordered for a returning customer:
    active order → categories → promotions → reorder → store rails. */
 
@@ -213,7 +214,7 @@ function ReorderSection() {
   );
 }
 
-function CategoryGrid() {
+export function CategoryGrid() {
   const items = [{ id: "all", name: "همه", icon: "grid" }, ...CATS.map((c) => ({ id: c.id, name: c.name, icon: c.icon }))];
   return (
     <section className="m-sec" aria-label="دسته‌بندی‌ها">
@@ -240,7 +241,7 @@ function Promotions({ stores }: { stores: Store[] }) {
       icon: "percent",
       overline: "خوش‌قیمت‌های امروز",
       title: top ? `تا ${fa(top.discount)}٪ تخفیف در ${top.name}` : "تخفیف‌های فروشگاه‌های محلی",
-      body: "پیشنهادهای منتخب جم؛ قیمت روز و موجودی واقعی.",
+      body: "قیمت و موجودی را در منوی فروشگاه بررسی کن.",
       tone: "warm",
     },
     {
@@ -312,9 +313,11 @@ export function MarketplaceHome({ stores, demo }: { stores: Store[]; demo: boole
     : [{ title: "فروشگاه‌های فعال", href: "/search", stores }];
 
   return (
+    <>
+    <CityDiscovery stores={stores} demo={demo} />
     <div className="container m-home">
       <ActiveOrderCard />
-      <CategoryGrid />
+
       <JamPlayBanner />
       <PersonalRails stores={stores}/>
       <Promotions stores={stores} />
@@ -331,9 +334,10 @@ export function MarketplaceHome({ stores, demo }: { stores: Store[]; demo: boole
           فهرست از کاتالوگ فعال سرور خوانده می‌شود. فاصله، امتیاز و تخفیف فقط وقتی نمایش داده می‌شود که دادهٔ واقعی موجود باشد.
         </p>
       ) : null}
-    </div>
+    </div></>
   );
 }
+
 
 function JamPlayBanner() {
   const [cups,setCups]=useState<number|null>(null);

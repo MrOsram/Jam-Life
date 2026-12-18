@@ -1,6 +1,18 @@
 from rest_framework import serializers
 from .models import Business, Menu, Category, Product
 
+def validate_media(file):
+    if not file:
+        return file
+    image = getattr(file, 'image', None)
+    suffixes = {'JPEG': ('jpg', 'jpeg'), 'PNG': ('png',), 'WEBP': ('webp',)}
+    if not image or file.name.lower().split('.')[-1] not in suffixes.get(image.format, ()):
+        raise serializers.ValidationError('تصویر باید JPEG، PNG یا WebP با پسوند صحیح باشد.')
+    if file.size > 5 * 1024 * 1024 or image.width * image.height > 16000000:
+        raise serializers.ValidationError('حداکثر حجم ۵ مگابایت و حداکثر ابعاد ۱۶ مگاپیکسل است.')
+    return file
+
+
 class OwnedRelationSerializer(serializers.ModelSerializer):
     def owned_queryset(self, model, filter_key):
         user = self.context["request"].user
@@ -8,7 +20,7 @@ class OwnedRelationSerializer(serializers.ModelSerializer):
 
 class BusinessSerializer(serializers.ModelSerializer):
     owner = serializers.PrimaryKeyRelatedField(read_only=True)
-    logo = serializers.ImageField(required=False, allow_null=True)
+    logo = serializers.ImageField(required=False, allow_null=True, validators=[validate_media])
     class Meta:
         model = Business
         fields = ["id", "owner", "name", "slug", "description", "address_text", "logo", "created_at"]
@@ -42,7 +54,7 @@ class CategorySerializer(OwnedRelationSerializer):
 
 class ProductSerializer(OwnedRelationSerializer):
     category = serializers.PrimaryKeyRelatedField(queryset=Category.objects.none())
-    image = serializers.ImageField(required=False, allow_null=True)
+    image = serializers.ImageField(required=False, allow_null=True, validators=[validate_media])
     class Meta:
         model = Product
         fields = ["id", "category", "name", "description", "price_toman", "is_available", "sort_order", "image", "created_at"]

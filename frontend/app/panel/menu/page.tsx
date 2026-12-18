@@ -14,7 +14,7 @@ import { useCommerce } from "@/lib/commerce";
 import { ApiError, apiFetch } from "@/lib/api";
 import { isRetryableQrError } from "@/lib/qr-retry";
 import { ACCENTS, discPct, hoursText, productPhoto, store as getStore, STORES, STORE_NAMES, storePhoto, type Product, type Store } from "@/lib/data";
-import { fa, faD, norm } from "@/lib/format";
+import { enD, fa, faD, norm } from "@/lib/format";
 import Ic from "@/components/icons";
 
 /* ---------- پیش‌نمایش کامل منو داخل قاب گوشی (dm-v4) ---------- */
@@ -362,6 +362,7 @@ function PanelMenuInner() {
   const businessId = business(sid)?.id ?? null;
   /* فقط برای پیش‌نمایش بصری قالب؛ هرگز برای تعیین QR استفاده نمی‌شود. */
   const previewStore = getStore(String(sid ?? "")) || STORES[0];
+  const [table, setTable] = useState('');
   const [qr, setQr] = useState<QrState>({ businessId: null, status: "idle" });
   const [attempt, setAttempt] = useState(0);
   /* منوی انتخاب‌شده همراه با کسب‌وکاری که برایش انتخاب شده است. */
@@ -386,7 +387,10 @@ function PanelMenuInner() {
     }
     let active = true;
     setQr({ businessId, status: "loading" });
-    const query = selectedSlug ? `?menu=${encodeURIComponent(selectedSlug)}` : "";
+    const params = new URLSearchParams();
+    if (selectedSlug) params.set('menu', selectedSlug);
+    if (table) params.set('table', table);
+    const query = params.size ? `?${params}` : '';
     apiFetch<SellerQr>(`/businesses/${businessId}/qr/${query}`)
       .then((data) => {
         if (active) setQr({ businessId, status: "ready", data });
@@ -435,7 +439,7 @@ function PanelMenuInner() {
     return () => {
       active = false;
     };
-  }, [businessId, selectedSlug, attempt]);
+  }, [businessId, selectedSlug, attempt, table]);
 
   /* وضعیت نمایش همیشه متعلق به کسب‌وکار فعلی است؛ پاسخ دیرهنگام کسب‌وکار
      قبلی هرگز QR یا فهرست منوی قدیمی را نشان نمی‌دهد. */
@@ -445,7 +449,7 @@ function PanelMenuInner() {
       : businessId == null
         ? { businessId: null, status: "idle" }
         : { businessId, status: "loading" };
-  const ready = view.status === "ready" ? view.data : null;
+  const ready = view.status === "ready" && (view.data.publicUrl.split('?')[1] || '') === (table ? `table=${table}` : '') ? view.data : null;
   const url = ready ? ready.publicUrl : "";
   const pickerMenus = menuOptions.length ? menuOptions : view.status === "selection" ? view.menus : [];
   /* فقط وقتی فهرست معتبر داریم یا انتخاب در حال بررسی است، انتخابگر دیده می‌شود؛
@@ -474,7 +478,7 @@ function PanelMenuInner() {
     }
     const a = document.createElement("a");
     a.href = ready.qrCode;
-    a.download = `qr-${ready.menuSlug}.png`;
+    a.download = `qr-${ready.menuSlug}${table ? '-table-'+table : ''}.png`;
     a.click();
   };
 
@@ -498,7 +502,7 @@ function PanelMenuInner() {
       "p{color:#555;font-size:13px;word-break:break-all}";
     doc.head.append(style);
     const title = doc.createElement("h1");
-    title.textContent = ready.menuTitle;
+    title.textContent = ready.menuTitle + (table ? ` · میز ${fa(table)}` : '');
     const img = doc.createElement("img");
     img.alt = "QR منوی دیجیتال";
     const link = doc.createElement("p");
@@ -668,6 +672,12 @@ function PanelMenuInner() {
                 </div>
               </div>
             ) : null}
+            <label style={{display:'block',marginBlock:15}}>شماره میز (اختیاری)
+              <input className="input" inputMode="numeric" maxLength={4} placeholder="بدون شماره برای منوی عمومی" value={table} onChange={e=>{
+                const value = enD(e.target.value);
+                if (!value || /^[1-9][0-9]{0,3}$/.test(value)) setTable(value);
+              }}/>
+            </label>
             <div className="qr-box">
               <div className="qr" title={ready ? "کد QR منوی شما" : "کد QR در دسترس نیست"}>
                 {ready ? (
