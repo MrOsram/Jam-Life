@@ -57,6 +57,7 @@ export type Store = {
   pickup: boolean;
   discount: number;
   featured?: boolean;
+  verified?: boolean;
   isNew?: boolean;
   service?: boolean;
   retail?: boolean;

@@ -3,6 +3,7 @@
 /* منوی دیجیتال عمومی (بدون کروم سایت) — دقیقاً مطابق دامپ menu-s1.html */
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import Link from "next/link";
+import {useSearchParams} from "next/navigation";
 import { Ic } from "@/components/icons";
 import {
   store as findStore,
@@ -33,6 +34,8 @@ export function DigitalMenuPage({ storeId, initialStore }: { storeId: string; in
 }
 
 function MenuRoot({ s }: { s: NonNullable<ReturnType<typeof findStore>> }) {
+  const tables = useSearchParams().getAll('table');
+  const table = tables.length===1 && /^[1-9][0-9]{0,3}$/.test(tables[0]) ? tables[0] : null;
   const { toast, cart } = useJam();
   const [q, setQ] = useState("");
   const [mode, setMode] = useState<"delivery" | "pickup">("delivery");
@@ -98,9 +101,9 @@ function MenuRoot({ s }: { s: NonNullable<ReturnType<typeof findStore>> }) {
         <div className="dm-cover-shade"></div>
         <div className="dm-cover-content">
           <span className="dm-cover-tag">{s.tagline}</span>
-          <h1>{monogram}</h1>
+          <h1>{s.name}{table && ` · میز ${fa(table)}`}</h1>
           <p>{s.desc}</p>
-          <div className="dm-cover-details">
+          {!s.api && <div className="dm-cover-details">
             <span className="dm-open">
               <i></i>
               {st.open ? "سفارش می‌پذیرد" : "امکان پیش‌سفارش"}
@@ -109,12 +112,12 @@ function MenuRoot({ s }: { s: NonNullable<ReturnType<typeof findStore>> }) {
               <Ic n="star" c="sm" />
               {fa(s.rating)} <small>({fa(s.reviews)} نظر)</small>
             </span>
-          </div>
+          </div>}
         </div>
-        <a href={`tel:${s.phone}`} className="dm-cover-contact">
+        {s.phone && <a href={`tel:${s.phone}`} className="dm-cover-contact">
           <Ic n="phone" c="sm" />
           تماس با {monogram}
-        </a>
+        </a>}
         <div className="dm-cover-index">
           <span>منوی آنلاین</span>
           <b>{fa(s.products.length)}</b>

@@ -499,6 +499,35 @@ class APIEndpointTests(TestCase):
             status=SubscriptionEntitlement.Status.ACTIVE,
         )
 
+    def test_seller_draft_publication_and_confirmed_offer(self):
+        from unittest.mock import patch
+        from .discovery import DIRECTORY
+        self._activate_publication(self.business)
+        seller = APIClient()
+        seller.force_authenticate(user=self.owner)
+        created = seller.post('/api/products/', {
+            'name': 'Latte', 'category': self.product.category_id, 'price_toman': 170000,
+            'is_available': False, 'description': 'milk and espresso',
+        }, format='multipart')
+        self.assertEqual(created.status_code, 201, created.content)
+        pk = created.json()['id']
+        def directory():
+            return APIClient().get('/api/commerce/public/stores/').json()['results'][0]
+        self.assertNotIn(pk, [row['id'] for row in directory()['catalog_items']])
+        result = seller.patch(f'/api/products/{pk}/', {'is_available': True}, format='json')
+        self.assertEqual(result.status_code, 200)
+        with patch.dict(DIRECTORY, {
+            'catalog': {'latte': {'name': 'Latte', 'unit': '300 ml', 'brand': 'test', 'variant': 'iced'}},
+            'businesses': {str(self.business.pk): {'owner': self.owner.pk, 'products': {
+                str(pk): {'sku': 'latte', 'name': 'Latte', 'price': 170000, 'checked': '2024-02-01'},
+            }}},
+        }):
+            self.assertIn(pk, [row['id'] for row in directory()['catalog_items']])
+            self.assertEqual(directory()['offers'][0]['checked'], '2024-02-01')
+            result = seller.patch(f'/api/products/{pk}/', {'price_toman': 175000}, format='json')
+            self.assertEqual(result.status_code, 200)
+            self.assertIsNone(directory()['offers'][0]['checked'])
+
     def test_public_store_directory_requires_active_subscription(self):
         response = APIClient().get("/api/commerce/public/stores/")
         self.assertEqual(response.status_code, 200)

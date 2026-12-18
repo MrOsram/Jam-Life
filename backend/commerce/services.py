@@ -15,6 +15,7 @@ from django.db.models import Count, Sum
 from django.utils import timezone
 
 from businesses.models import Business, Menu, Product
+from .discovery import public_details
 from subscriptions.models import SubscriptionEntitlement
 
 from .models import (
@@ -302,6 +303,7 @@ def public_store_directory():
                 "logo": menu.business.logo.url if menu.business.logo else None,
                 "menu_slug": menu.slug,
                 "menu_title": menu.title,
+                **public_details(menu.business, [p for c in menu.categories.all() for p in c.products.all()]),
                 "delivery_fee_toman": int(config.delivery_fee_toman),
                 "products_count": len(products),
                 "categories": [category.name for category in menu.categories.all()],

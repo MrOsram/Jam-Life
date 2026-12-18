@@ -1,4 +1,5 @@
 "use client";
+import {MenuImport} from "./menu-import";
 
 /* Real menu editor: products, categories, availability and quick price edits.
    Every change is a PATCH to the existing products/menus endpoints and the list
@@ -92,6 +93,7 @@ export function SellerMenuEditor() {
       {error ? <p className="c7-error" role="alert">{error}</p> : null}
       {actionError ? <p className="c7-error" role="alert">{actionError}</p> : null}
       <p className="sr" role="status" aria-live="polite">{actionNote}</p>
+      {categories.length>0&&<MenuImport key={sid} categories={categories} refresh={refresh}/>}
       {loading ? <p className="rv-empty">در حال دریافت منو…</p> : null}
 
       {menus.length ? (
