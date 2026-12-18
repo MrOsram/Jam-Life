@@ -4,6 +4,7 @@
    business discovery / seller panel entry points that left the bottom nav. */
 
 import { isDemoMode } from "@/lib/demo";
+import {MapPin, Heart, Package, PencilLine} from "lucide-react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth";
 import { useServerRole } from "@/lib/subscriptions-api";
@@ -17,7 +18,7 @@ import Ic from "@/components/icons";
 export default function ProfilePage() {
   const { ready, isAuthenticated, user, logout } = useAuth();
   const role = useServerRole();
-  const { addrs, selectedAddr, profile } = useJam();
+  const { addrs, selectedAddr, profile, favs } = useJam();
   const { theme, toggle } = useTheme();
   const { openAddress } = useShell();
   const activeOrders = useActiveOrderCount();
@@ -25,8 +26,8 @@ export default function ProfilePage() {
   const identity = user?.phone || user?.email || profile.phone || profile.name;
 
   return (
-    <div className="container app-profile">
-      <div className="page-title app-profile-title">
+    <div className="container app-profile jl jl-profile">
+      <div className="jl-heading app-profile-title">
         <h1>حساب من</h1>
         <p className="muted">سفارش‌ها، آدرس‌ها و ورود به بخش‌های جم لایف.</p>
       </div>
@@ -48,10 +49,10 @@ export default function ProfilePage() {
             </>
           ) : (
             <>
-              <b>{(isDemoMode() && identity) || "مهمان"}</b>
+              <b>{(isDemoMode() && (profile.name || identity)) || "مهمان"}</b>
               <small>
                 {isDemoMode()
-                  ? "نمایهٔ آزمایشی این مرورگر"
+                  ? profile.name && profile.phone ? profile.phone : "نمایهٔ آزمایشی این مرورگر"
                   : "برای پیگیری سفارش‌ها و ثبت آدرس وارد شوید."}
               </small>
             </>
@@ -67,11 +68,16 @@ export default function ProfilePage() {
           </button>
         ) : (
           <Link href="/login?next=/profile" className="btn btn-primary btn-sm">
-            {isDemoMode() ? "ویرایش نمایه" : "ورود"}
+            {isDemoMode() && <PencilLine size={16}/>}{isDemoMode() ? "ویرایش نمایه" : "ورود"}
           </Link>
         )}
       </section>
 
+      <nav className="jl-stats" aria-label="خلاصه حساب">
+        <Link href="/orders"><Package/><b>{fa(activeOrders)}</b>سفارش فعال</Link>
+        <Link href="/search?f=saved"><Heart/><b>{fa(favs.length)}</b>علاقه‌مندی‌ها</Link>
+        <button type="button" onClick={openAddress}><MapPin/><b>{fa(addrs.length)}</b>آدرس‌ها</button>
+      </nav>
       <div className="app-profile-grid">
         <section className="app-card" aria-labelledby="addr-title">
           <div className="app-card-head">
@@ -203,7 +209,7 @@ export default function ProfilePage() {
             </span>
             <span>
               <b>{theme === "dark" ? "حالت تاریک" : "حالت روشن"}</b>
-              <small>تغییر نمایش با همان توکن‌های طراحی</small>
+              <small>تغییر بین حالت روشن و تاریک</small>
             </span>
           </button>
         </section>

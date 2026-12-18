@@ -2,6 +2,7 @@
 
 /* سفارش‌های من — فهرست سفارش‌های فعال و قبلی (نسخهٔ نمایشی؛ localStorage) */
 
+import {OrderBrowser, OrdersEmpty} from "@/components/features/order-browser";
 import Link from "next/link";
 import { Ic } from "@/components/icons";
 import { useJam, type Order } from "@/lib/state";
@@ -48,46 +49,19 @@ function LocalOrdersPage() {
   };
 
   return (
-    <div className="container" style={{ maxWidth: 880 }}>
-      <div className="page-title"><h1>سفارش‌های من</h1></div>
+    <div className="container jl jl-orders">
+      <div className="jl-heading"><h1>سفارش‌های من</h1><Link href="/search">مشاهده فروشگاه‌ها <Ic n="chevL" c="sm"/></Link></div>
 
       {!ready ? (
         <div style={{ minHeight: "30vh" }} />
       ) : !mine.length ? (
-        <div className="card" style={{ marginTop: 16 }}>
-          <div className="empty">
-            <div className="e-ic"><Ic n="list" /></div>
-            <b>هنوز سفارشی ثبت نکرده‌اید</b>
-            <div style={{ fontSize: 14 }}>از فروشگاه‌های جم سفارش دهید؛ وضعیت سفارش‌ها اینجا نمایش داده می‌شود.</div>
-            <div style={{ marginTop: 16 }}>
-              <Link href="/" className="btn btn-primary">شروع خرید</Link>
-            </div>
-          </div>
-        </div>
+        <OrdersEmpty />
       ) : (
-        <>
-          {act.length > 0 && (
-            <>
-              <h2 style={{ fontSize: 16, margin: "20px 0 10px" }}>سفارش‌های فعال</h2>
-              <div className="card">{act.map((o) => <div key={o.id}>{row(o)}</div>)}</div>
-            </>
-          )}
-          {past.length > 0 && (
-            <>
-              <h2 style={{ fontSize: 16, margin: "24px 0 10px" }}>سفارش‌های قبلی</h2>
-              <div className="card">
-                {past.map((o) => (
-                  <div className="ux-order-repeat-row" key={o.id}>
-                    {row(o)}
-                    <button className="btn btn-soft" onClick={() => reorder(o)}>
-                      <Ic n="refresh" c="sm" />سفارش مجدد
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </>
-          )}
-        </>
+        <OrderBrowser active={act} past={past} text={o=>[o.id,findStore(o.sid)?.name,...o.items.map(i=>i.name)].join(' ')}
+          render={(o,repeat)=> <div key={o.id} className={repeat?'ux-order-repeat-row':undefined}>
+            {row(o)}
+            {repeat && <button className="btn btn-soft" onClick={()=>reorder(o)}><Ic n="refresh" c="sm"/>سفارش مجدد</button>}
+          </div>}/>
       )}
     </div>
   );

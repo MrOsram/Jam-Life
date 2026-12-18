@@ -4,6 +4,7 @@
    tracking screen is shared with the demo experience. */
 
 import { useEffect, useState } from "react";
+import {OrderBrowser, OrdersEmpty} from "@/components/features/order-browser";
 import Link from "next/link";
 import { Ic } from "@/components/icons";
 import { useAuth } from "@/lib/auth";
@@ -37,8 +38,8 @@ export function ServerOrdersPage() {
   if (!ready || loading) return <div className="container" style={{ minHeight: "40vh" }} />;
   if (!isAuthenticated) {
     return (
-      <div className="container" style={{ maxWidth: 880 }}>
-        <div className="page-title"><h1>سفارش‌های من</h1></div>
+      <div className="container jl jl-orders">
+        <div className="jl-heading"><h1>سفارش‌های من</h1><Link href="/search">مشاهده فروشگاه‌ها <Ic n="chevL" c="sm"/></Link></div>
         <div className="card">
           <div className="empty">
             <div className="e-ic"><Ic n="lock" /></div>
@@ -72,17 +73,14 @@ export function ServerOrdersPage() {
   );
 
   return (
-    <div className="container" style={{ maxWidth: 880 }}>
-      <div className="page-title"><h1>سفارش‌های من</h1></div>
+    <div className="container jl jl-orders">
+      <div className="jl-heading"><h1>سفارش‌های من</h1><Link href="/search">مشاهده فروشگاه‌ها <Ic n="chevL" c="sm"/></Link></div>
       {error ? (
         <div className="card"><div className="empty"><b>دریافت سفارش‌ها ناموفق بود</b><div style={{ fontSize: 14 }}>{error}</div><button className="btn btn-soft" onClick={refresh}>تلاش دوباره</button></div></div>
       ) : !orders.length ? (
-        <div className="card"><div className="empty"><div className="e-ic"><Ic n="list" /></div><b>هنوز سفارشی ثبت نکرده‌اید</b><div style={{ marginTop: 16 }}><Link href="/" className="btn btn-primary">شروع خرید</Link></div></div></div>
+        <OrdersEmpty />
       ) : (
-        <>
-          {active.length > 0 && <><h2 style={{ fontSize: 16, margin: "20px 0 10px" }}>سفارش‌های فعال</h2><div className="card">{active.map(row)}</div></>}
-          {past.length > 0 && <><h2 style={{ fontSize: 16, margin: "24px 0 10px" }}>سفارش‌های قبلی</h2><div className="card">{past.map(row)}</div></>}
-        </>
+        <OrderBrowser active={active} past={past} text={o=>[o.number,o.business_name,...o.items.map(i=>i.name)].join(' ')} render={row}/>
       )}
     </div>
   );
