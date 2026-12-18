@@ -16,7 +16,7 @@
  *           once if ldd reports missing libraries.)
  */
 import { createServer } from "node:http";
-import { readFileSync, existsSync, statSync, symlinkSync, rmSync, mkdirSync } from "node:fs";
+import { readFileSync, existsSync, statSync } from "node:fs";
 import { join, normalize, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 import chromium from "@sparticuz/chromium";
