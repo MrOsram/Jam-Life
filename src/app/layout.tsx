@@ -3,7 +3,8 @@ import "./globals.css";
 import "./visual-audit.css";
 import "./responsive.css";
 import "./discovery.css";
-import "./customer.css";
+/* customer.css ships only with the customer routes (orders, order detail,
+   profile, search) so every other route skips its ~12 KB of rules. */
 import { AuthProvider } from "@/lib/auth";
 import { JamProvider } from "@/lib/state";
 import { CommerceProvider } from "@/lib/commerce";
@@ -46,6 +47,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fa" dir="rtl" data-theme="light" className="ui6" suppressHydrationWarning>
       <head>
         <link rel="preload" href="/fonts/Vazirmatn-400.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/Vazirmatn-600.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/Vazirmatn-800.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>

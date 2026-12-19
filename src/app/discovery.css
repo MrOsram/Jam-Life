@@ -606,8 +606,7 @@ html:not([data-theme="dark"]) body:has(.city-main) {
 }
 .compare input:not([type="checkbox"]),
 .compare select,
-.compare button,
-.quick-city a {
+.compare button {
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -620,7 +619,6 @@ html:not([data-theme="dark"]) body:has(.city-main) {
 }
 .cp-products,
 .cp-controls,
-.quick-city a,
 .compare article {
   display: flex;
   gap: 10px;
@@ -652,12 +650,45 @@ html:not([data-theme="dark"]) body:has(.city-main) {
 .compare article strong {
   color: var(--jade);
 }
+/* Quick actions: a tidy card tray of equal, evenly-spaced action cards. */
 .quick-city {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  align-items: stretch;
+  gap: 10px;
   margin-bottom: 25px;
-  color: var(--jade);
+  padding: 14px;
+  background: color-mix(in srgb, var(--paper) 88%, var(--line));
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  color: var(--ink);
 }
 .quick-city a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 50px;
+  padding: 11px 13px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--ink);
   font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-wrap: balance;
+  transition: border-color 0.15s, color 0.15s, box-shadow 0.15s,
+    transform 0.15s;
+}
+.quick-city a svg {
+  flex: none;
+  color: var(--jade);
+}
+.quick-city a:hover {
+  border-color: color-mix(in srgb, var(--jade) 55%, var(--line));
+  color: var(--jade);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--jade) 16%, transparent);
 }
 .city-main,
 .city-top,

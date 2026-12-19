@@ -196,7 +196,7 @@ function StandardStorefront({ s }: { s: Store }) {
         <div className="store-profile-photo">
           {storeImage(s) ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={storeImage(s) as string} alt="" fetchPriority="high" />
+            <img decoding="async" src={storeImage(s) as string} alt="" fetchPriority="high" />
           ) : (
             <span className={`brand-monogram bm-${s.id}`} aria-hidden="true">{s.chainShort || brandMonogram(s)}</span>
           )}

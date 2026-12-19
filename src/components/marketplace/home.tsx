@@ -86,7 +86,7 @@ function ActiveOrderCard() {
           <span className="active-order-mark">
             {storeImage(s) ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={storeImage(s) as string} alt="" />
+              <img loading="lazy" decoding="async" src={storeImage(s) as string} alt="" />
             ) : (
               <span className={`brand-monogram bm-${s.id}`}>{brandMonogram(s)}</span>
             )}

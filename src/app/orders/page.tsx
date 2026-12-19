@@ -2,6 +2,7 @@
 
 /* سفارش‌های من — فهرست سفارش‌های فعال و قبلی (نسخهٔ نمایشی؛ localStorage) */
 
+import "../customer.css";
 import {OrderBrowser, OrdersEmpty} from "@/components/features/order-browser";
 import Link from "next/link";
 import { Ic } from "@/components/icons";

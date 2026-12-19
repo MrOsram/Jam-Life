@@ -3,6 +3,7 @@
 /* PHASE 1 · Profile is the home for account actions, address selection and the
    business discovery / seller panel entry points that left the bottom nav. */
 
+import "../customer.css";
 import { isDemoMode } from "@/lib/demo";
 import {MapPin, Heart, Package, PencilLine} from "lucide-react";
 import Link from "next/link";

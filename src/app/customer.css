@@ -152,9 +152,26 @@ html[data-theme="light"] body:has(.jl) {
   color: white;
   background: #ed293b;
 }
-.jl-line {
-  scroll-margin-top: 20px;
+.jl-search .jl-line {
+  scroll-margin-top: calc(var(--header-h) + 16px);
   margin-top: 24px;
+  padding: 12px 16px;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--ink) 5%, transparent);
+}
+.jl-search .jl-line h2 {
+  font-size: 19px;
+}
+.jl-search .jl-line > span {
+  background: var(--brand-soft);
+  color: var(--brand);
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
 }
 .jl-line h2,
 .jl-section h2,
@@ -190,12 +207,16 @@ html[data-theme="light"] body:has(.jl) {
   color: var(--brand);
 }
 .jl-search .m-filterbar {
+  position: sticky;
+  top: var(--header-h);
+  z-index: 20;
+  margin-top: 10px;
+  padding: 9px 12px;
+  gap: 9px;
   background: var(--surface);
-  border: 0;
-  border-radius: 0;
-  padding: 6px 0 13px;
-  top: 0;
-  gap: 10px;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--ink) 8%, transparent);
 }
 .jl-search .m-quick-filters {
   gap: 9px;
@@ -209,6 +230,31 @@ html[data-theme="light"] body:has(.jl) {
 }
 .jl-search .m-filterbar .chip.on {
   border-color: var(--brand);
+}
+.jl-search .chosen-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.jl-search .chosen-filters button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--brand);
+  border-radius: 12px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 13px;
+  font-weight: 600;
+}
+.jl-search .chosen-filters button.clear-all {
+  background: transparent;
+  border-color: var(--edge);
+  color: var(--ink-2);
 }
 .jl-search .m-results {
   margin-top: 6px;
@@ -531,15 +577,17 @@ html[data-theme="light"] body:has(.jl) {
     height: 42px;
     border-radius: 14px;
   }
-  .jl-line {
+  .jl-search .jl-line {
     gap: 6px;
     margin-top: 15px;
+    padding: 10px 12px;
   }
-  .jl-line h2 {
+  .jl-search .jl-line h2 {
     font-size: 16px;
   }
-  .jl-line > span {
+  .jl-search .jl-line > span {
     font-size: 12px;
+    padding: 2px 9px;
   }
   .jl-switch button {
     width: 33px;
@@ -547,8 +595,11 @@ html[data-theme="light"] body:has(.jl) {
   }
   .jl-search .m-filterbar {
     position: static;
-    margin: 6px 0 0;
-    padding-bottom: 4px;
+    margin: 8px 0 0;
+    padding: 8px 10px;
+  }
+  .jl-search .chosen-filters {
+    margin-top: 8px;
   }
   .jl-search .m-filterbar :is(.m-sort, .chip, .m-filter-btn) {
     font-size: 13px;

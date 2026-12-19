@@ -79,7 +79,7 @@ export function ProductSheet({ s, p, onClose }: { s: Store; p: Product; onClose:
           <div className="pds-hero">
             {photo ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={photo} alt="" />
+              <img loading="lazy" decoding="async" src={photo} alt="" />
             ) : (
               <span className={`pds-hero-ph tone tone-${s.tone}`}><Ic n={p.em ? "pkg" : "utensils"} /></span>
             )}

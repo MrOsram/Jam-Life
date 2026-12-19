@@ -1,3 +1,4 @@
+import "../../customer.css";
 import { OrderTrackingPage } from "@/components/features/order-tracking-page";
 import { ServerOrderTracking } from "@/components/features/server-orders";
 import { isDemoMode } from "@/lib/demo";

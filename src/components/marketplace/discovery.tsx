@@ -155,6 +155,19 @@ export function CityDiscovery({
   return (
     <div className="city-width city-main">
       <section className="city-hero">
+        {/* Hero art is the home LCP; preload the variant that the breakpoint uses. */}
+        <link
+          rel="preload"
+          as="image"
+          href="/town.webp"
+          media="(min-width: 721px)"
+        />
+        <link
+          rel="preload"
+          as="image"
+          href="/media/jam-delivery.webp"
+          media="(max-width: 720px)"
+        />
         <div className="city-art" aria-hidden="true" />
         <div className="city-copy">
           <h1>
@@ -175,7 +188,7 @@ export function CityDiscovery({
       <nav className="city-cats" aria-label="دسته‌بندی‌ها">
         {cats.map(([name, q], i) => (
           <Link key={name} href={q ? "/search?" + q : "/search"}>
-            <img
+            <img loading="lazy" decoding="async"
               alt=""
               width="82"
               height="82"
