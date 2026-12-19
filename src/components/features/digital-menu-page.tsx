@@ -94,7 +94,7 @@ function MenuRoot({ s }: { s: NonNullable<ReturnType<typeof findStore>> }) {
       <section className="dm-cover">
         {storeImage(s) ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img className="dm-cover-photo" src={storeImage(s) as string} alt="" fetchPriority="high" />
+          <img decoding="async" className="dm-cover-photo" src={storeImage(s) as string} alt="" fetchPriority="high" />
         ) : (
           <span className={`dm-cover-photo brand-monogram bm-${s.id}`} aria-hidden="true">{monogram}</span>
         )}

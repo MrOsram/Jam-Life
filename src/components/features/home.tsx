@@ -270,7 +270,7 @@ export function HomePage() {
       <section className="v4-hero" aria-label="کشف جم">
         <div className="hero-main">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/media/home.webp" alt="برگر تازه با سبزیجات" fetchPriority="high" />
+          <img decoding="async" src="/media/home.webp" alt="برگر تازه با سبزیجات" fetchPriority="high" />
           <div className="hero-shade" />
           <div className="hero-copy">
             <span className="eyebrow">
@@ -306,7 +306,7 @@ export function HomePage() {
         <div className="hero-side">
           <Link href="/search?cat=market" className="daily-story">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={MEDIA.produce} alt="میوه و سبزیجات تازه" />
+            <img loading="lazy" decoding="async" src={MEDIA.produce} alt="میوه و سبزیجات تازه" />
             <div>
               <span>از سبد تا درِ خانه</span>
               <h2>

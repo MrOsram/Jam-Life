@@ -251,6 +251,8 @@ function SearchScreen() {
   return (
     <div className="container mk-search jl jl-search">
       <div className="jl-banner">
+      {/* The banner art is the page's LCP: start it with the HTML, not after CSS. */}
+      <link rel="preload" as="image" href="/town.webp" />
       <div className="m-search-head">
         <h1>جست‌وجو در <em>بازار جم</em></h1>
         <p>از کباب و قهوه تا خرید روزانه، چی لازم داری؟</p>
@@ -364,7 +366,7 @@ function SearchScreen() {
             {label}<Ic n="x" c="sm"/>
           </button>;
         })}
-        {filterCount>1 && <button type="button" onClick={()=>setFilters(EMPTY_FILTERS)}>حذف همه</button>}
+        {filterCount>1 && <button type="button" className="clear-all" onClick={()=>setFilters(EMPTY_FILTERS)}>حذف همه</button>}
       </div>}
       <div className="m-filterbar" aria-label="مرتب‌سازی و فیلترها">
         <label className="m-sort">

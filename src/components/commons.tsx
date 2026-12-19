@@ -72,7 +72,7 @@ export default function Commons({
               tell("عکس انتخاب شد.");
             }}
           >
-            <img width={88} alt={name} src={p.thumburl} />
+            <img loading="lazy" decoding="async" width={88} alt={name} src={p.thumburl} />
           </button>
         ))}
       </div>

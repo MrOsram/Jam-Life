@@ -208,7 +208,7 @@ export default function VisitClient({ storeId }: { storeId: string }) {
               <details><summary>روش جایگزین: کد یک‌بارمصرف</summary>
               {code && new Date(code.expires_at).getTime() > now ? (
                 <>
-                  <img src={code.qr_data_url} alt="کد خرید برای اسکن فروشنده" width={192} height={192} style={{display: "block", background: "white", padding: 8, margin: "0 auto 12px"}} />
+                  <img loading="lazy" decoding="async" src={code.qr_data_url} alt="کد خرید برای اسکن فروشنده" width={192} height={192} style={{display: "block", background: "white", padding: 8, margin: "0 auto 12px"}} />
                   <code className="c7-code" dir="ltr">{code.code}</code>
                   <p className="c7-small">
                     اعتبار تا {new Date(code.expires_at).toLocaleTimeString("fa-IR")} (

@@ -7,7 +7,7 @@ export default function Display({ board: b }: { board: Board }) {
       {!b.items.length && <p>محصولات شما اینجا نمایش داده می‌شوند.</p>}
       {b.items.map((i, k) => (
         <div className="dish" key={k}>
-          {i.image && <img width="74" height="74" alt={i.name} src={i.image} />}
+          {i.image && <img loading="lazy" decoding="async" width="74" height="74" alt={i.name} src={i.image} />}
           <div>
             <b>{i.name}</b>
             <p>{i.description}</p>

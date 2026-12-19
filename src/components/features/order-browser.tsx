@@ -8,7 +8,7 @@ import { fa, norm } from "@/lib/format";
 export function OrdersEmpty() {
   return (
     <section className="card jl-empty">
-      <img src="/media/order-bag.webp" alt="" width="232" />
+      <img loading="lazy" decoding="async" src="/media/order-bag.webp" alt="" width="232" />
       <h2>هنوز سفارشی ثبت نکرده‌اید</h2>
       <p>
         از فروشگاه‌های جم سفارش دهید؛ وضعیت سفارش‌ها اینجا نمایش داده می‌شود.

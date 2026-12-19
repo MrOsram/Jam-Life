@@ -34,7 +34,7 @@ function Hero({ s }: { s: Store }) {
     <div className="ms-hero">
       {img ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={img} alt="" fetchPriority="high" />
+        <img decoding="async" src={img} alt="" fetchPriority="high" />
       ) : (
         <span className={`ms-hero-ph tone tone-${s.tone}`} aria-hidden="true">
           <span className={`brand-monogram bm-${s.id}`}>{s.chainShort || brandMonogram(s)}</span>
