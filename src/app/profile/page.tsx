@@ -3,6 +3,7 @@
 /* PHASE 1 · Profile is the home for account actions, address selection and the
    business discovery / seller panel entry points that left the bottom nav. */
 
+import "../visual-audit.css";
 import "../customer.css";
 import { isDemoMode } from "@/lib/demo";
 import {MapPin, Heart, Package, PencilLine} from "lucide-react";
@@ -28,6 +29,7 @@ export default function ProfilePage() {
 
   return (
     <div className="container app-profile jl jl-profile">
+      <link rel="preload" as="image" href="/media/jam-town.webp" />
       <div className="jl-heading app-profile-title">
         <h1>حساب من</h1>
         <p className="muted">سفارش‌ها، آدرس‌ها و ورود به بخش‌های جم لایف.</p>

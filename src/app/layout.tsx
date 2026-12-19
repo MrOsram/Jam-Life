@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import "./visual-audit.css";
 import "./responsive.css";
 import "./discovery.css";
 /* customer.css ships only with the customer routes (orders, order detail,
