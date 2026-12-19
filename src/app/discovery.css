@@ -116,7 +116,8 @@ html:not([data-theme="dark"]) body:has(.city-main) {
   position: absolute;
   top: -6px;
   right: -5px;
-  background: #fe7038;
+  background: var(--color-brand);
+  color: var(--color-on-brand);
   border-radius: 50%;
   width: 20px;
   text-align: center;
@@ -168,13 +169,13 @@ html:not([data-theme="dark"]) body:has(.city-main) {
   height: 64px;
   border-radius: 17px;
   padding: 7px 18px 7px 7px;
-  background: white;
+  background: var(--surface);
   box-shadow: 0 5px 20px #19584012;
   color: #859591;
   gap: 12px;
 }
 .city-copy form:focus-within {
-  outline: 2px solid #008867;
+  outline: 2px solid var(--color-brand);
 }
 .city-copy input {
   flex: 1;
@@ -190,8 +191,8 @@ html:not([data-theme="dark"]) body:has(.city-main) {
   color: #82908e;
 }
 .city-copy button {
-  background: #008867;
-  color: white;
+  background: var(--color-brand);
+  color: var(--color-on-brand);
   font-size: 16px;
   font-weight: 600;
   border-radius: 12px;
@@ -201,7 +202,7 @@ html:not([data-theme="dark"]) body:has(.city-main) {
 .city-trends {
   margin-top: 16px;
   font-size: 13px;
-  color: #48655f;
+  color: var(--ink-2);
   gap: 10px;
 }
 .city-trends a {
@@ -321,7 +322,7 @@ html:not([data-theme="dark"]) body:has(.city-main) {
   position: absolute;
   right: 13px;
   top: 14px;
-  background: #f45839;
+  background: var(--color-sale-solid);
   color: white;
   border-radius: 9px;
   padding: 5px 10px;
@@ -334,12 +335,12 @@ html:not([data-theme="dark"]) body:has(.city-main) {
   width: 35px;
   height: 35px;
   border-radius: 50%;
-  background: #fffe;
-  color: #233c38;
+  background: var(--surface);
+  color: var(--ink-2);
   justify-content: center;
 }
 .city-shops article button[aria-pressed="true"] {
-  color: #ef4a43;
+  color: var(--color-blossom);
 }
 .city-info {
   justify-content: space-between;
@@ -350,10 +351,10 @@ html:not([data-theme="dark"]) body:has(.city-main) {
   font-weight: 800;
 }
 .city-info span {
-  color: #a36600;
+  color: var(--color-warning);
   font-size: 14px;
   gap: 4px;
-  background: #fff6df;
+  background: var(--color-warning-bg);
   padding: 2px 6px;
   border-radius: 8px;
 }
@@ -693,18 +694,18 @@ html:not([data-theme="dark"]) body:has(.city-main) {
 .city-main,
 .city-top,
 .compare {
-  --jade: #ed363e;
-  --ink: #20212b;
-  --line: #ececef;
+  --jade: var(--color-brand);
+  --ink: var(--color-text);
+  --line: var(--color-border);
 }
 .city-top .city-bag,
-.city-main .city-copy button,
-.city-photo b {
-  background: #ee343d;
+.city-main .city-copy button {
+  background: var(--color-brand);
+  color: var(--color-on-brand);
 }
 .city-bar .city-user {
   color: var(--ink);
-  border-color: #dfdfe4;
+  border-color: var(--line);
 }
 .city-actions {
   gap: 12px;
@@ -720,34 +721,34 @@ html:not([data-theme="dark"]) body:has(.city-main) {
   white-space: nowrap;
 }
 .city-hero {
-  background: linear-gradient(100deg, #fee2d6 30%, #fff1eb 89%);
+  background: linear-gradient(100deg, #E4F5EA 30%, #FBF8EC 89%);
   min-height: clamp(290px, 24vw, 330px);
   border-radius: 25px;
 }
 .city-art {
-  background: #ffe3d7 url(/town.webp) center/100% auto no-repeat;
+  background: #DFF3E7 url(/town.webp) center/100% auto no-repeat;
   width: 52%;
   mask-image: linear-gradient(90deg, #000 90%, transparent);
 }
 .city-copy h1 {
-  color: #20212b;
+  color: var(--ink);
   letter-spacing: -2.3px;
   font-size: clamp(39px, 4vw, 57px);
 }
 .city-copy em {
-  color: #ed343c;
+  color: var(--color-brand);
 }
 .city-copy p {
-  color: #4e4950;
+  color: var(--ink-2);
 }
 .city-copy form {
   color: #93939c;
-  box-shadow: 0 5px 18px #9d453713;
+  box-shadow: 0 5px 18px rgba(10,69,48,.10);
   height: 61px;
   border-radius: 16px;
 }
 .city-copy form:focus-within {
-  outline-color: #ed343c;
+  outline-color: var(--color-brand);
 }
 .city-copy input::placeholder {
   color: #8c8b94;
@@ -761,13 +762,13 @@ html:not([data-theme="dark"]) body:has(.city-main) {
   font-weight: 600;
 }
 .city-trends a {
-  background: #ffffff96;
-  border: 1px solid #fff8;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  border: 1px solid var(--line);
 }
 .city-trends a:hover,
 .city-line button:hover {
-  background: #ffe1df;
-  color: #cb2832;
+  background: var(--brand-soft);
+  color: var(--color-brand-strong);
 }
 .city-cats {
   grid-template-columns: repeat(9, 1fr);
@@ -792,8 +793,8 @@ html:not([data-theme="dark"]) body:has(.city-main) {
   color: var(--jade);
 }
 .city-line h2 .city-fire {
-  fill: #ff4942;
-  color: #ff4942;
+  fill: #F59E0B;
+  color: #F59E0B;
 }
 .city-line button {
   border-radius: 50%;
@@ -856,7 +857,7 @@ html:not([data-theme="dark"]) body:has(.city-main) {
     padding: 0;
   }
   .city-hero {
-    background: linear-gradient(#ffefe8, #ffe2d6);
+    background: linear-gradient(#EAF7EF, #F6F7EC);
   }
   .city-copy h1 {
     font-size: 33px;
@@ -926,8 +927,8 @@ html:not([data-theme="dark"]) body:has(.city-main) {
 .editor button.publish,
 .compare button[aria-pressed="true"],
 .compare article a {
-  background: #e53640;
-  color: white;
+  background: var(--color-brand);
+  color: var(--color-on-brand);
 }
 .editor button:disabled {
   opacity: 0.5;
@@ -1001,7 +1002,7 @@ html:not([data-theme="dark"]) body:has(.city-main) {
 .shop-address a {
   cursor: pointer;
   font-weight: 600;
-  color: #d62d39;
+  color: var(--color-brand);
 }
 .opinions form {
   display: flex;
@@ -1019,8 +1020,8 @@ html:not([data-theme="dark"]) body:has(.city-main) {
   padding: 10px;
 }
 .opinions form button {
-  background: #df3040;
-  color: white;
+  background: var(--color-brand);
+  color: var(--color-on-brand);
 }
 .opinions small {
   opacity: 0.7;
@@ -1033,21 +1034,11 @@ html:not([data-theme="dark"]) body:has(.city-main) {
   font-size: 14px;
 }
 .shop-address b {
-  color: #bc7207;
-}
-html[data-theme="light"] body:has(.city-top) {
-  --color-brand: #df323b;
-  --color-brand-strong: #bd202b;
-  --color-brand-soft: #fff0ee;
-  --color-brand-ink: #a11d27;
-  --color-brand-mid: #d22b36;
-  --brand: #df323b;
-  --brand-soft: #fff0ef;
-  --brand-strong: #be202b;
+  color: var(--color-warning);
 }
 html[data-theme="light"] body:has(.city-main) .bnav a.active {
-  color: #e4313b;
-  background: #fff0ef;
+  color: var(--color-brand);
+  background: var(--brand-soft);
 }
 body:has(.city-top) .city-top {
   position: sticky;
@@ -1072,8 +1063,8 @@ body:has(.city-top) .city-top {
 .jam-pay {
   border-radius: 17px;
   padding: 18px;
-  background: #fff4e9;
-  color: #612a20;
+  background: var(--brand-soft);
+  color: var(--ink-2);
   margin: 16px auto;
   font-size: 14px;
 }
@@ -1092,7 +1083,8 @@ body:has(.city-top) .city-top {
   inset: 0;
   margin: auto;
   max-width: 94%;
-  background: white;
+  background: var(--surface);
+  color: var(--ink);
   padding: 30px;
   text-align: center;
 }
@@ -1109,28 +1101,28 @@ body:has(.city-top) .city-top {
 }
 html.ui6 body:has(.city-top) #bnav a.on,
 html.ui6 body:has(.city-top) #bnav a.on .app-nav-ic {
-  color: #e43340;
+  color: var(--color-brand);
 }
 html.ui6 body:has(.city-top) #bnav a.on .app-nav-ic {
-  background: #fff0f0;
+  background: var(--brand-soft);
 }
 
 /* Jam storefront: shared palette, artwork and input states */
 .city-main,
 .city-top,
 .compare {
-  --jade: #df2635;
-  --ink: #20212b;
-  --line: #e8e9ee;
+  --jade: var(--color-brand);
+  --ink: var(--color-text);
+  --line: var(--color-border);
 }
 .city-main .city-copy button,
-.city-top .city-bag,
-.city-photo b {
-  background: #e92838;
+.city-top .city-bag {
+  background: var(--color-brand);
+  color: var(--color-on-brand);
 }
 .city-hero {
   overflow: visible;
-  background: linear-gradient(105deg, #ffe2cb, #fff0e7 80%);
+  background: linear-gradient(100deg, #E4F5EA 30%, #FBF8EC 89%);
   min-height: clamp(308px, 25vw, 345px);
 }
 .city-art {
@@ -1231,12 +1223,12 @@ html.ui6 body:has(.city-top) #bnav a.on .app-nav-ic {
   opacity: 0.8;
 }
 #city-hits a:is(:hover, [aria-selected="true"]) {
-  background: #fff0eb;
-  color: #a5182c;
+  background: var(--brand-soft);
+  color: var(--color-brand-strong);
 }
 :is(.city-top, .city-main, .compare)
   :is(a, button, select, summary):focus-visible {
-  outline: 3px solid #c4213b;
+  outline: 3px solid var(--color-brand);
   outline-offset: 2px;
 }
 .city-bar .city-location {
@@ -1247,8 +1239,8 @@ html.ui6 body:has(.city-top) #bnav a.on .app-nav-ic {
   flex-wrap: wrap;
   gap: 18px;
   justify-content: space-between;
-  background: #fff0eb;
-  color: #48241f;
+  background: var(--brand-soft);
+  color: var(--ink);
   border-radius: 16px;
   padding: 18px 22px;
   font-size: 14px;
@@ -1431,7 +1423,7 @@ html.ui6 body:has(.city-top) #bnav a.on .app-nav-ic {
   text-decoration: underline;
 }
 .editor fieldset {
-  background: color-mix(in srgb, var(--paper) 94%, #ea4b48);
+  background: color-mix(in srgb, var(--paper) 94%, #177A55);
 }
 .editor textarea {
   resize: vertical;
@@ -1474,4 +1466,16 @@ html.ui6 body:has(.city-top) #bnav a.on .app-nav-ic {
   .editor {
     padding: 14px;
   }
+}
+
+/* Spring night: dark-mode overrides for the city storefront */
+[data-theme="dark"] .city-hero {
+  background: linear-gradient(100deg, #11251C 30%, #19291F 89%);
+  color: var(--color-text);
+}
+[data-theme="dark"] .city-hero .city-copy em {
+  color: var(--color-brand);
+}
+[data-theme="dark"] .city-shops article button[aria-pressed="true"] {
+  color: var(--color-blossom);
 }

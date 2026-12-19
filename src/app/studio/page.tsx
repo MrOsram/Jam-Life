@@ -10,7 +10,7 @@ import { enD, fa } from "@/lib/format";
 import Commons from "@/components/commons";
 import Link from "next/link";
 export default function Studio() {
-  const [board, set] = useState<Board>({ title: "", theme: 0, items: [] }),
+  const [board, set] = useState<Board>({ title: "", theme: 2, items: [] }),
     [text, type] = useState(""),
     [auto, pick] = useState(true),
     [message, tell] = useState(""),

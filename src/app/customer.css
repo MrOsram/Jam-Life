@@ -103,15 +103,15 @@ html[data-theme="light"] body:has(.jl) {
 .jl-submit {
   justify-content: center;
   border-radius: 10px;
-  background: #e42336;
-  color: white;
+  background: var(--color-brand);
+  color: var(--color-on-brand);
   min-height: 44px;
   font-weight: 600;
   padding: 0 24px;
   font-size: 15px;
 }
 .jl-submit:hover {
-  background: #c61c2d;
+  background: var(--color-brand-strong);
 }
 .jl-submit svg {
   display: none;
@@ -149,8 +149,8 @@ html[data-theme="light"] body:has(.jl) {
   color: var(--brand);
 }
 .jl-search .discover-grid button[aria-pressed="true"] span {
-  color: white;
-  background: #ed293b;
+  color: var(--color-on-brand);
+  background: var(--color-brand);
 }
 .jl-search .jl-line {
   scroll-margin-top: calc(var(--header-h) + 16px);
@@ -303,7 +303,7 @@ html[data-theme="light"] body:has(.jl) {
   top: 14px;
   inset-inline-start: 12px;
   color: white;
-  background: #e42336;
+  background: var(--color-sale-solid);
   padding: 4px 10px;
 }
 .ui6 .jl-orders.container {
