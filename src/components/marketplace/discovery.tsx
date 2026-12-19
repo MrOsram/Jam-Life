@@ -24,7 +24,8 @@ import {
 } from "lucide-react";
 import { useJam } from "@/lib/state";
 import { useShell } from "../shell";
-import { storeImage, storeHref, type Store } from "@/lib/data";
+import { STORES, storeImage, storeHref, type Store } from "@/lib/data";
+import { isDemoMode } from "@/lib/demo";
 import { fa, norm, tomanT } from "@/lib/format";
 
 export function CityHeader() {
@@ -32,6 +33,23 @@ export function CityHeader() {
   const { cartCount, addrs, selectedAddr } = useJam();
   const { openAddress } = useShell();
   const address = addrs.find((a) => a.id === selectedAddr);
+  const demoStores = isDemoMode() ? STORES : [];
+  const links = [
+    ["/", "خانه", House],
+    ["/search", "فروشگاه‌ها", Shop],
+    ["/discounts", "تخفیف‌ها", BadgePercent],
+    ["/compare", "مقایسه قیمت", Scale],
+    ["/map", "نقشه", MapPin],
+    ["/play", "بازی و جایزه", Gamepad2],
+    ["/studio", "منوی دیجیتال", QrCode],
+    ["/business", "ثبت کسب‌وکار", Shop],
+  ] as const;
+  const active = (href: string) =>
+    href === "/"
+      ? path === "/"
+      : href === "/search"
+        ? path.startsWith("/search")
+        : path.startsWith(href);
   return (
     <div className="city-top">
       <div className="city-width city-bar">
@@ -59,57 +77,36 @@ export function CityHeader() {
         </Link>
         <button className="city-location" onClick={() => openAddress()}>
           <MapPin size={18} />
-          {address ? "جم، " + address.title : "شهر جم"}
+          <span>{address ? "جم، " + address.title : "شهر جم"}</span>
           <ChevronDown size={15} />
         </button>
-        <nav>
-          <Link href="/" aria-current={path === "/" ? "page" : undefined}>
-            <House />
-            خانه
-          </Link>
-          <Link
-            href="/search"
-            aria-current={path === "/search" ? "page" : undefined}
-          >
-            <Shop />
-            فروشگاه‌ها
-          </Link>
-          <Link
-            href="/compare"
-            aria-current={path === "/compare" ? "page" : undefined}
-          >
-            <Scale />
-            مقایسه قیمت
-          </Link>
-          <Link href="/map" aria-current={path === "/map" ? "page" : undefined}>
-            <MapPin />
-            نقشه
-          </Link>
-          <Link
-            href="/play"
-            aria-current={path === "/play" ? "page" : undefined}
-          >
-            <Gamepad2 />
-            جم‌پلی
-          </Link>
-          <Link
-            href="/studio"
-            aria-current={path === "/studio" ? "page" : undefined}
-          >
-            <QrCode />
-            منوی دیجیتال
-          </Link>
-        </nav>
+        <div className="city-header-search">
+          <CitySearch stores={demoStores} />
+        </div>
         <div className="city-actions">
           <Link href="/profile" className="city-user" aria-label="حساب کاربری">
             <UserRound size={20} />
-            <span>حساب کاربری</span>
+            <span>ورود | حساب کاربری</span>
           </Link>
           <Link href="/cart" aria-label="سبد خرید" className="city-bag">
             <ShoppingBag size={22} />
             {cartCount > 0 && <b>{fa(cartCount)}</b>}
           </Link>
         </div>
+      </div>
+      <div className="city-nav-wrap">
+        <nav className="city-width city-nav" aria-label="ناوبری اصلی">
+          {links.map(([href, label, Icon]) => (
+            <Link
+              href={href}
+              key={`${href}-${label}`}
+              aria-current={active(href) ? "page" : undefined}
+            >
+              <Icon size={19} />
+              <span>{label}</span>
+            </Link>
+          ))}
+        </nav>
       </div>
     </div>
   );
@@ -159,22 +156,26 @@ export function CityDiscovery({
         <link
           rel="preload"
           as="image"
-          href="/town.webp"
+          href="/media/jam-town.webp"
           media="(min-width: 721px)"
         />
         <link
           rel="preload"
           as="image"
-          href="/media/jam-delivery.webp"
+          href="/media/jam-town.webp"
           media="(max-width: 720px)"
         />
         <div className="city-art" aria-hidden="true" />
         <div className="city-copy">
           <h1>
-            همه‌ی جم، <em>یک‌جا!</em>
+            همه‌ی جم، <em>توی جیبته!</em>
           </h1>
-          <p>از کافه و رستوران تا خرید روزانه، از بهترین‌های جم سفارش بده.</p>
-          <CitySearch stores={stores} />
+          <p>
+            از غذا و خرید روزانه تا خدمات محلی؛ همه را یک‌جا در جم‌لایف پیدا کن.
+          </p>
+          <Link href="/search" className="btn btn-primary city-hero-cta">
+            شروع خرید <ChevronLeft size={20} />
+          </Link>
           <div className="city-trends">
             <span>پرطرفدار:</span>
             {["پیتزا", "قهوه", "برگر", "سوپرمارکت"].map((t) => (
@@ -188,7 +189,9 @@ export function CityDiscovery({
       <nav className="city-cats" aria-label="دسته‌بندی‌ها">
         {cats.map(([name, q], i) => (
           <Link key={name} href={q ? "/search?" + q : "/search"}>
-            <img loading="lazy" decoding="async"
+            <img
+              loading="lazy"
+              decoding="async"
               alt=""
               width="82"
               height="82"

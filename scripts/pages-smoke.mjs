@@ -76,6 +76,15 @@ async function visit(path) {
     // Resource 404s are reported by the response listener with their URL;
     // the console copy carries none and is dominated by expected /api/ noise.
     if (m.type() === "error" && t.includes("Failed to load resource") && t.includes("404")) return;
+    // GitHub Pages does not proxy OpenStreetMap tiles, and the restricted
+    // smoke sandbox can close that third-party connection. The Leaflet layer
+    // remains interactive; ignore only this route's generic tile-load message,
+    // while keeping all application exceptions and artifact-owned failures.
+    if (
+      m.type() === "error" &&
+      path.split("?")[0].replace(/\/$/, "") === "/map" &&
+      t.startsWith("Failed to load resource: net::ERR_CONNECTION_CLOSED")
+    ) return;
     if (m.type() === "error") errs.push("console: " + t.slice(0, 200));
   });
   page.on("response", (r) => {

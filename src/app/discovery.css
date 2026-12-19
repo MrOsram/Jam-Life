@@ -1585,3 +1585,623 @@ html.ui6 body:has(.city-top) #bnav a.on .app-nav-ic {
   border-color: #2d3933;
   color: #e6eee9;
 }
+
+/* Full marketplace shell follows the commerce-ecosystem header/search rhythm. */
+.city-top {
+  position: relative;
+  z-index: 40;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.city-bar {
+  min-height: 78px;
+  height: auto;
+  gap: clamp(12px, 1.55vw, 22px);
+  padding-block: 10px;
+}
+.city-bar .city-brand {
+  flex: none;
+  font-family: "Nunito Variable", Vazirmatn, sans-serif;
+  font-size: 29px;
+  font-weight: 1000;
+  letter-spacing: -1.65px;
+  color: var(--jade);
+}
+.city-bar .city-brand svg path:last-child {
+  stroke: var(--paper);
+}
+.city-bar .city-location {
+  flex: none;
+  min-height: 42px;
+  max-width: 160px;
+  border-right: 0;
+  border-inline-start: 1px solid var(--line);
+  padding: 0 16px 0 0;
+  color: var(--ink);
+}
+.city-header-search {
+  flex: 1 1 300px;
+  min-width: 180px;
+  max-width: 590px;
+  margin-inline: 4px;
+}
+.city-header-search .city-lookup,
+.city-header-search form {
+  width: 100%;
+}
+.city-header-search form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  height: 48px;
+  padding: 4px 8px 4px 15px;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  background: #f4f6f6;
+  color: #65716e;
+  box-shadow: none;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    background 0.18s ease;
+}
+.city-header-search form:focus-within {
+  outline: 0;
+  border-color: #55ba9d;
+  box-shadow: 0 0 0 3px #55ba9d30;
+  background: var(--paper);
+}
+.city-header-search form > svg {
+  flex: none;
+  color: #65716e;
+}
+.city-header-search form input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+}
+.city-header-search form input:focus {
+  border: 0;
+  box-shadow: none;
+}
+.city-header-search form input::placeholder {
+  color: #65716e;
+}
+.city-header-search form button {
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: #007a56;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.city-header-search form button:hover {
+  background: #006b49;
+  color: #fff;
+}
+.city-actions {
+  flex: none;
+  margin-inline-start: auto;
+  gap: 10px;
+}
+.city-bar .city-user {
+  min-height: 44px;
+  padding-inline: 14px;
+  border-color: var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  font-weight: 650;
+}
+.city-bar .city-user:hover {
+  border-color: var(--jade);
+  color: var(--jade);
+  background: var(--brand-soft);
+}
+.city-bar .city-bag {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: #007a56;
+}
+.city-nav-wrap {
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+.city-nav {
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: clamp(16px, 2.05vw, 29px);
+  height: 50px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.city-nav::-webkit-scrollbar {
+  display: none;
+}
+.city-nav a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 7px;
+  height: 100%;
+  color: #475850;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.city-nav a svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.8;
+}
+.city-nav a:hover,
+.city-nav a[aria-current="page"] {
+  color: #007a56;
+}
+.city-nav a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: #007a56;
+}
+.city-hero {
+  overflow: hidden;
+  position: relative;
+  min-height: clamp(305px, 25vw, 355px);
+  margin-top: 24px;
+  border-radius: 24px;
+  background: linear-gradient(110deg, #e5f4e1 0%, #e0f6e9 100%);
+  color: #103f32;
+}
+.city-art {
+  left: 0;
+  right: auto;
+  width: 55%;
+  background: url("/media/jam-town.webp") center/cover no-repeat;
+  mask-image: linear-gradient(90deg, #000 72%, transparent 100%);
+}
+.city-copy {
+  width: 46%;
+  margin-right: 4.5%;
+  padding-block: 25px;
+}
+.city-copy h1 {
+  max-width: 620px;
+  color: #103f32;
+  font-size: clamp(38px, 4vw, 56px);
+  font-weight: 950;
+  letter-spacing: -1.8px;
+  line-height: 1.45;
+}
+.city-copy h1 em {
+  color: #006b49;
+}
+.city-copy p {
+  max-width: 560px;
+  color: #304e43;
+  font-size: clamp(14px, 1.2vw, 18px);
+  margin: 6px 0 20px;
+}
+.city-copy .city-hero-cta {
+  display: inline-flex;
+  min-height: 46px;
+  padding-inline: 22px;
+  border: 0;
+  border-radius: 12px;
+  background: #007a56;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 5px 14px #007a5625;
+}
+.city-copy .city-hero-cta:hover {
+  background: #006b49;
+  color: #fff;
+  transform: translateY(-1px);
+}
+.city-trends {
+  margin-top: 14px;
+  color: #475850;
+  font-size: 13px;
+}
+.city-trends a {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid #e5eae8;
+  border-radius: 999px;
+  background: #ffffffa8;
+  color: #304e43;
+}
+.city-trends a:hover {
+  color: #006b49;
+  background: #fff;
+}
+.city-cats {
+  margin-block: 28px 34px;
+  gap: 12px;
+}
+.city-cats a {
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.city-cats a img {
+  width: clamp(64px, 6.2vw, 84px);
+  border-radius: 18px;
+}
+.city-line {
+  margin: 0 0 16px;
+}
+.city-line h2 {
+  color: var(--ink);
+  font-size: 23px;
+  font-weight: 850;
+  letter-spacing: -0.5px;
+}
+.city-shops {
+  gap: 18px;
+  margin-bottom: 28px;
+}
+.city-shops article {
+  border-radius: 19px;
+  background: var(--paper);
+  box-shadow: 0 2px 8px #14251f08;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.city-shops article:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 26px #14251f16;
+}
+.city-photo {
+  border-radius: 18px 18px 0 0;
+  aspect-ratio: 1.78;
+}
+.city-info {
+  padding: 12px 15px 0;
+  font-size: 15px;
+}
+.city-shops article > a > p,
+.city-shops article > a > footer {
+  margin-inline: 15px;
+}
+.city-shops article button[aria-pressed] {
+  top: 10px;
+  left: 10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #ffffffed;
+  color: var(--color-blossom);
+}
+.city-shops article button[aria-pressed="true"] {
+  color: var(--color-blossom);
+}
+.city-top #city-hits {
+  top: calc(100% + 8px);
+}
+[data-theme="dark"] .city-nav a {
+  color: #b5c2bb;
+}
+[data-theme="dark"] .city-nav a:hover,
+[data-theme="dark"] .city-nav a[aria-current="page"] {
+  color: #6fc3a8;
+}
+[data-theme="dark"] .city-nav a[aria-current="page"]::after {
+  background: #6fc3a8;
+}
+[data-theme="dark"] .city-header-search form {
+  background: #151e1a;
+  border-color: #2d3933;
+  color: #d2ddd6;
+}
+[data-theme="dark"] .city-header-search form:focus-within {
+  background: #0e1512;
+}
+[data-theme="dark"] .city-header-search form input::placeholder,
+[data-theme="dark"] .city-header-search form > svg {
+  color: #96a19b;
+}
+[data-theme="dark"] .city-header-search form button {
+  background: #6fc3a8;
+  color: #0a1f17;
+}
+[data-theme="dark"] .city-header-search form button:hover {
+  background: #8bd5bc;
+  color: #0a1f17;
+}
+[data-theme="dark"] .city-trends a {
+  border-color: #2d3933;
+  background: #151e1ab8;
+  color: #d2ddd6;
+}
+[data-theme="dark"] .city-copy .city-hero-cta {
+  background: #6fc3a8;
+  color: #0a1f17;
+}
+[data-theme="dark"] .city-copy .city-hero-cta:hover {
+  background: #8bd5bc;
+  color: #0a1f17;
+}
+@media (max-width: 1100px) {
+  .city-width {
+    width: 94%;
+  }
+  .city-bar {
+    gap: 10px;
+  }
+  .city-bar .city-location {
+    max-width: 125px;
+    padding-inline-start: 10px;
+  }
+  .city-nav {
+    gap: 18px;
+  }
+  .city-nav a {
+    font-size: 13px;
+  }
+  .city-nav a svg {
+    display: none;
+  }
+  .city-actions .city-user {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 930px) {
+  .city-nav {
+    gap: 14px;
+    overflow-x: auto;
+  }
+  .city-nav a {
+    font-size: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .city-nav-wrap {
+    display: none;
+  }
+  .city-width {
+    width: 92%;
+  }
+  .city-bar {
+    display: flex;
+    flex-wrap: wrap;
+    min-height: 0;
+    gap: 6px 9px;
+    padding-block: 8px 10px;
+  }
+  .city-bar .city-brand {
+    order: 1;
+    font-size: 23px;
+  }
+  .city-bar .city-brand svg {
+    width: 34px;
+    height: 36px;
+  }
+  .city-bar .city-location {
+    order: 2;
+    min-height: 36px;
+    max-width: 105px;
+    padding-inline-start: 8px;
+    font-size: 12px;
+  }
+  .city-actions {
+    order: 3;
+    gap: 6px;
+  }
+  .city-actions .city-user,
+  .city-bar .city-bag {
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+    min-height: 38px;
+    padding: 0;
+    border-radius: 11px;
+  }
+  .city-actions .city-user span {
+    display: none;
+  }
+  .city-header-search {
+    order: 4;
+    flex: 1 0 100%;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+  }
+  .city-header-search form {
+    min-height: 44px;
+    height: 44px;
+    border-radius: 12px;
+  }
+  .city-header-search form button {
+    min-height: 34px;
+    padding-inline: 12px;
+  }
+  .city-hero {
+    min-height: 0;
+    margin-top: 14px;
+    border-radius: 21px;
+    display: flex;
+    flex-direction: column-reverse;
+    background: linear-gradient(180deg, #e5f4e1 0%, #e0f6e9 100%);
+  }
+  .city-art {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: clamp(155px, 43vw, 220px);
+    background-position: center 62%;
+    background-size: cover;
+    mask-image: linear-gradient(180deg, transparent 0%, #000 24%);
+  }
+  .city-copy {
+    width: 100%;
+    margin: 0;
+    padding: 20px 17px 8px;
+    text-align: center;
+  }
+  .city-copy h1 {
+    font-size: clamp(31px, 8vw, 36px);
+    letter-spacing: -1px;
+    line-height: 1.55;
+  }
+  .city-copy p {
+    max-width: 340px;
+    margin: 2px auto 15px;
+    font-size: 13px;
+  }
+  .city-copy .city-hero-cta {
+    min-height: 44px;
+    padding-inline: 20px;
+  }
+  .city-trends {
+    display: none;
+  }
+  .city-cats {
+    display: flex;
+    gap: 11px;
+    margin-block: 20px 26px;
+    padding-bottom: 5px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .city-cats::-webkit-scrollbar {
+    display: none;
+  }
+  .city-cats a {
+    flex: 0 0 76px;
+    white-space: normal;
+    font-size: 11px;
+    text-align: center;
+  }
+  .city-cats a img {
+    width: 65px;
+    border-radius: 16px;
+  }
+  .city-line {
+    margin-bottom: 12px;
+  }
+  .city-line h2 {
+    font-size: 18px;
+  }
+  .city-shops {
+    display: flex;
+    gap: 13px;
+    overflow-x: auto;
+    padding: 2px 1px 9px;
+    margin-inline: -1px;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+  }
+  .city-shops::-webkit-scrollbar {
+    display: none;
+  }
+  .city-shops article {
+    flex: 0 0 min(82%, 345px);
+    scroll-snap-align: start;
+  }
+  .city-photo {
+    aspect-ratio: 1.78;
+  }
+}
+@media (max-width: 390px) {
+  .city-bar {
+    gap: 5px 7px;
+  }
+  .city-bar .city-location {
+    max-width: 83px;
+  }
+  .city-header-search form {
+    padding-inline: 9px;
+    gap: 7px;
+  }
+  .city-header-search form input {
+    font-size: 12px;
+  }
+  .city-header-search form button {
+    padding-inline: 9px;
+    font-size: 12px;
+  }
+  .city-copy {
+    padding-inline: 13px;
+  }
+}
+
+/* Carry the reference’s rounded, tactile control language into the existing
+   catalog, product, cart and checkout screens without replacing their flows. */
+html.ui6
+  body:has(.city-top)
+  :is(
+    .store-card,
+    .p-card,
+    .ms-card,
+    .product-card,
+    .everyday-card,
+    .service-card,
+    .signature-card,
+    .co-step,
+    .faq,
+    .summary
+  ) {
+  border-radius: 19px;
+}
+html.ui6 body:has(.city-top) :is(.btn, .input, .select, .textarea) {
+  border-radius: 12px;
+}
+html.ui6 body:has(.city-top) .btn:not(.btn-sm):not(.icon-btn) {
+  min-height: 46px;
+  height: auto;
+  padding-block: 10px;
+  font-weight: 650;
+}
+html.ui6 body:has(.city-top) .btn-sm:not(.icon-btn) {
+  min-height: 42px;
+  height: auto;
+  padding-block: 8px;
+}
+html.ui6 body:has(.city-top) :is(.input, .select) {
+  min-height: 48px;
+}
+html.ui6 body:has(.city-top) :is(.btn-primary, .btn-primary:hover) {
+  background: var(--color-brand-strong);
+  border-color: var(--color-brand-strong);
+  color: var(--color-on-brand);
+}
+html[data-theme="dark"].ui6
+  body:has(.city-top)
+  :is(.btn-primary, .btn-primary:hover) {
+  background: #6fc3a8;
+  border-color: #6fc3a8;
+  color: #0a1f17;
+}
+@media (prefers-reduced-motion: reduce) {
+  .city-main *,
+  .city-top * {
+    scroll-behavior: auto !important;
+  }
+  .city-shops article,
+  .city-shops article .city-photo img {
+    transition: none !important;
+  }
+}
+
+[data-theme="dark"] .city-copy p {
+  color: #b5c2bb;
+}
