@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import "./visual-audit.css";
 import { MarketplaceHome, HomeSkeleton } from "@/components/marketplace/home";
 import { RealHomePage } from "@/components/features/real-catalog";
 import { isDemoMode } from "@/lib/demo";
