@@ -5,6 +5,7 @@ import { distance, mapProvider, type Point } from "@/lib/location";
 import { CATS } from "@/lib/data";
 import { norm } from "@/lib/format";
 import Link from "next/link";
+import LeafletMap from "./leaflet-map";
 type Place = {
   address?: string;
   href?: string;
@@ -88,15 +89,11 @@ export default function LocalMap({ places }: { places: Place[] }) {
                 {selected.name}
                 {selected.address && ` · ${selected.address}`}
               </strong>
-              <iframe
-                title={selected.name}
-                src={mapProvider(selected.coords).embed}
-                style={{
-                  width: "100%",
-                  height: 360,
-                  borderRadius: 18,
-                  marginBlock: 15,
-                }}
+              <LeafletMap
+                places={visible}
+                selected={selected.slug}
+                center={point}
+                onSelect={select}
               />
               <a
                 href={mapProvider(selected.coords).route}

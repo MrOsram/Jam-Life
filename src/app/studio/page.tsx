@@ -85,6 +85,7 @@ export default function Studio() {
   }, [dirty]);
 
   const [ai, enable] = useState(false);
+  const [menuPhoto, setMenuPhoto] = useState("");
   useEffect(() => {
     fetch("/api/menu-assistant")
       .then((r) => r.json())
@@ -97,11 +98,16 @@ export default function Studio() {
       const r = await fetch("/api/menu-assistant", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, title: board.title }),
+        body: JSON.stringify({
+          text,
+          title: board.title,
+          image: menuPhoto || undefined,
+        }),
       });
       const list: Dish[] = await r.json();
       if (!list.length) throw Error();
       type("");
+      setMenuPhoto("");
       set((b) => ({
         ...b,
         items: [
@@ -264,9 +270,57 @@ export default function Studio() {
             افزودن به منو
           </button>
           {ai && (
-            <button disabled={!text.trim() || busy} onClick={extract}>
-              ارسال متن و نام فروشگاه به OpenAI برای استخراج هوشمند
-            </button>
+            <>
+              <label>
+                عکس منو (اختیاری، حداکثر ۴ مگابایت)
+                <input
+                  aria-label="عکس منو برای استخراج"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    if (!/^(image\/(png|jpeg|webp))$/.test(file.type)) {
+                      setMenuPhoto("");
+                      tell("فقط فایل‌های PNG، JPEG یا WebP پذیرفته می‌شوند.");
+                      e.target.value = "";
+                      return;
+                    }
+                    if (file.size > 4 * 1024 * 1024) {
+                      setMenuPhoto("");
+                      tell("حجم عکس باید کمتر از ۴ مگابایت باشد.");
+                      e.target.value = "";
+                      return;
+                    }
+                    const reader = new FileReader();
+                    reader.onload = () =>
+                      setMenuPhoto(
+                        typeof reader.result === "string" ? reader.result : "",
+                      );
+                    reader.onerror = () => {
+                      setMenuPhoto("");
+                      tell("خواندن عکس انجام نشد؛ دوباره انتخاب کنید.");
+                    };
+                    reader.readAsDataURL(file);
+                  }}
+                />
+              </label>
+              {menuPhoto && (
+                <button type="button" onClick={() => setMenuPhoto("")}>
+                  حذف عکس انتخاب‌شده
+                </button>
+              )}
+              <small>
+                با انتخاب استخراج، متن و عکس برای پردازش به OpenAI فرستاده
+                می‌شود.
+              </small>
+              <button
+                disabled={(!text.trim() && !menuPhoto) || busy}
+                onClick={extract}
+              >
+                استخراج پیش‌نویس از متن یا عکس منو
+              </button>
+            </>
           )}
           {board.items.length > 0 && (
             <a className="preview-link" href="#preview">

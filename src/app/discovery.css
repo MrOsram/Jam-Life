@@ -1479,3 +1479,109 @@ html.ui6 body:has(.city-top) #bnav a.on .app-nav-ic {
 [data-theme="dark"] .city-shops article button[aria-pressed="true"] {
   color: var(--color-blossom);
 }
+
+/* Commerce-ecosystem visual language, tuned to the spring palette and AA contrast. */
+.city-top,
+.city-main,
+.compare {
+  --jade: #007a56;
+  --ink: #14251f;
+  --line: #e5eae8;
+  --paper: #fff;
+}
+[data-theme="dark"] :is(.city-top, .city-main, .compare) {
+  --jade: #6fc3a8;
+  --ink: #e6eee9;
+  --line: #2d3933;
+  --paper: #0e1512;
+}
+.city-bar .city-brand {
+  font-family: "Nunito Variable", Vazirmatn, sans-serif;
+  font-weight: 1000;
+  letter-spacing: -1.5px;
+}
+.city-bar nav a {
+  position: relative;
+  min-height: 46px;
+}
+.city-bar nav a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--jade);
+}
+.city-hero {
+  background: linear-gradient(110deg, #e5f4e1 0%, #e0f6e9 100%);
+  border-radius: 24px;
+  min-height: clamp(305px, 25vw, 355px);
+  color: #103f32;
+}
+.city-copy h1 {
+  color: #103f32;
+  font-weight: 900;
+}
+.city-copy em {
+  color: #006b49;
+}
+.city-copy form {
+  min-height: 58px;
+  border: 1px solid #e5eae8;
+  border-radius: 13px;
+  background: #f4f6f6;
+  color: #475850;
+}
+.city-copy form:focus-within {
+  outline: 3px solid #55ba9d;
+  outline-offset: 2px;
+}
+.city-cats a,
+.city-shops article {
+  border-radius: 19px;
+  border-color: var(--line);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.city-shops article .city-photo img {
+  transition: transform .24s ease;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .city-shops article:hover .city-photo img {
+    transform: scale(1.045);
+  }
+}
+[data-theme="dark"] .city-hero {
+  background: linear-gradient(110deg, #11251c 0%, #19291f 100%);
+  color: #e6eee9;
+}
+[data-theme="dark"] .city-copy h1 {
+  color: #e6eee9;
+}
+[data-theme="dark"] .city-copy em {
+  color: #6fc3a8;
+}
+[data-theme="dark"] .city-copy form {
+  background: #151e1a;
+  border-color: #2d3933;
+  color: #d2ddd6;
+}
+.jam-leaflet {
+  border: 1px solid var(--line, #e5eae8);
+  overflow: hidden;
+  background: #eef9f5;
+  font-family: Vazirmatn, sans-serif;
+}
+.jam-leaflet .leaflet-tooltip {
+  direction: rtl;
+  border: 1px solid #e5eae8;
+  border-radius: 9px;
+  box-shadow: 0 3px 12px #14251f18;
+  color: #14251f;
+  font: 600 12px/1.5 Vazirmatn, sans-serif;
+  padding: 5px 8px;
+}
+[data-theme="dark"] .jam-leaflet .leaflet-tooltip {
+  background: #151e1a;
+  border-color: #2d3933;
+  color: #e6eee9;
+}

@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+@import "@fontsource-variable/nunito";
 @config "../tailwind.config.ts";
 
 @font-face{font-family:Vazirmatn;src:url('/fonts/Vazirmatn-400.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
